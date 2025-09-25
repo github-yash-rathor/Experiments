@@ -1,154 +1,131 @@
-# N8N Workflow Automation Setup
+# N8N AI Stack Setup
 
-This folder contains a Docker-based N8N setup for workflow automation and integration.
+Docker-based setup with N8N workflow automation, Ollama for local AI models, and multiple chat interfaces.
 
-## What is N8N?
+## Quick Start
 
-N8N is a powerful workflow automation tool that allows you to connect different services and automate tasks without coding. It provides a visual interface to create workflows by connecting nodes that represent different services, APIs, and data transformations.
-
-## Setup Overview
-
-This setup uses Docker Compose to run N8N in a containerized environment with the following configuration:
-
-### Configuration Details
-
-- **Container Name**: `my_n8n`
-- **Port Mapping**: `5677:5678` (Access N8N at `http://localhost:5677`)
-- **Authentication**: Basic Auth enabled
-  - Username: `admin`
-  - Password: `changeme` (⚠️ **Change this in production!**)
-- **Timezone**: America/New_York
-- **Data Persistence**: All N8N data is stored in the `./n8n-data` directory
-
-### File Structure
-
-```
-N8N/
-├── docker-compose.yaml    # Docker Compose configuration
-├── n8n-data/             # Persistent data directory
-│   ├── binaryData/       # Binary files and attachments
-│   ├── config/           # N8N configuration files
-│   ├── database.sqlite   # N8N database
-│   ├── git/              # Git integration data
-│   ├── nodes/            # Custom nodes and packages
-│   └── ssh/              # SSH keys and configurations
-└── README.md             # This file
+```bash
+cd N8N
+docker-compose up -d
 ```
 
-## Getting Started
+**Access URLs:**
+- N8N: `http://localhost:5677` (admin/changeme)
+- Open WebUI: `http://localhost:3000`
+- AnythingLLM: `http://localhost:3001`
+- LibreChat: `http://localhost:3002`
+- Chatbot UI: `http://localhost:3003`
+- Ollama API: `http://localhost:11434`
 
-### Prerequisites
+## Services
 
-- Docker and Docker Compose installed on your system
-- Port 5677 available on your machine
+| Service | Port | Purpose |
+|---------|------|---------|
+| N8N | 5677 | Workflow automation |
+| Open WebUI | 3000 | AI chat interface |
+| AnythingLLM | 3001 | Alternative chat interface |
+| LibreChat | 3002 | Another chat interface |
+| Chatbot UI | 3003 | Simple chat interface |
+| Ollama | 11434 | AI model API |
 
-### Running N8N
+## Model Management
 
-1. **Start the service**:
-   ```bash
-   cd N8N
-   docker-compose up -d
-   ```
+### Install Models
+```bash
+# Fast models
+docker exec ollama ollama pull tinyllama:1.1b    # 637MB - Fastest
+docker exec ollama ollama pull llama3.2:1b       # 1.3GB - Fast
 
-2. **Access N8N**:
-   - Open your browser and go to `http://localhost:5677`
-   - Login with:
-     - Username: `admin`
-     - Password: `changeme`
+# Balanced models
+docker exec ollama ollama pull llama3.2:3b       # 2.0GB - Recommended
+docker exec ollama ollama pull gemma:2b          # 1.6GB - Google's model
 
-3. **Stop the service**:
-   ```bash
-   docker-compose down
-   ```
-
-### First Steps
-
-1. **Change the default password**:
-   - Go to Settings → User Management
-   - Update the admin password to something secure
-
-2. **Explore the interface**:
-   - Create your first workflow by clicking "New workflow"
-   - Drag and drop nodes to build your automation
-   - Use the "Execute Workflow" button to test your workflows
-
-## Common Use Cases
-
-- **API Integrations**: Connect different services and APIs
-- **Data Processing**: Transform and move data between systems
-- **Notifications**: Send alerts and notifications based on triggers
-- **File Operations**: Automate file processing and management
-- **Database Operations**: Sync data between different databases
-- **Social Media**: Automate posting and monitoring across platforms
-
-## Data Persistence
-
-All your workflows, credentials, and settings are stored in the `n8n-data` directory. This means:
-- Your data persists between container restarts
-- You can backup your entire N8N setup by copying the `n8n-data` folder
-- The database (`database.sqlite`) contains all your workflow definitions and execution history
-
-## Security Considerations
-
-⚠️ **Important Security Notes**:
-
-1. **Change Default Credentials**: The default password `changeme` should be changed immediately
-2. **Network Security**: Consider using a reverse proxy (nginx, traefik) for production deployments
-3. **Environment Variables**: Store sensitive credentials as environment variables, not in workflows
-4. **Backup**: Regularly backup the `n8n-data` directory
-
-## Customization
-
-### Adding Custom Nodes
-
-Custom nodes can be added to the `n8n-data/nodes/` directory. The `package.json` file in this directory manages custom node dependencies.
-
-### Environment Variables
-
-You can modify the `docker-compose.yaml` file to add additional environment variables:
-
-```yaml
-environment:
-  - N8N_BASIC_AUTH_ACTIVE=true
-  - N8N_BASIC_AUTH_USER=admin
-  - N8N_BASIC_AUTH_PASSWORD=your_secure_password
-  - N8N_HOST=your-domain.com
-  - N8N_PORT=5678
-  - N8N_PROTOCOL=https
-  - WEBHOOK_URL=https://your-domain.com/
+# High-quality models
+docker exec ollama ollama pull llama3.1:8b       # 4.7GB - High quality
+docker exec ollama ollama pull mistral:7b        # 4.1GB - Excellent performance
 ```
+
+### Model Commands
+```bash
+# List installed models
+docker exec ollama ollama list
+
+# Remove a model
+docker exec ollama ollama rm model_name
+
+# Test a model
+docker exec ollama ollama run llama3.2:3b
+```
+
+## N8N Workflow Integration
+
+### HTTP Request Node Configuration
+- **URL**: `http://ollama:11434/api/generate`
+- **Method**: `POST`
+- **Headers**: `Content-Type: application/json`
+- **Body**:
+```json
+{
+  "model": "llama3.2:3b",
+  "prompt": "={{ $json.chatInput }}",
+  "stream": "{{ false }}"
+}
+```
+
+### Response Processing
+```javascript
+const response = $input.first().json;
+return {
+  success: true,
+  message: response.response.trim(),
+  model: response.model,
+  timestamp: new Date().toISOString()
+};
+```
+
+## Performance Requirements
+
+| Model Size | RAM Required | Best For |
+|------------|--------------|----------|
+| 1B-2B | 2-3GB | Fast responses, testing |
+| 3B-4B | 4-5GB | Balanced performance |
+| 6B-7B | 6-8GB | High quality |
+| 8B+ | 10GB+ | Best quality |
 
 ## Troubleshooting
 
 ### Common Issues
-
-1. **Port Already in Use**: If port 5677 is already in use, modify the port mapping in `docker-compose.yaml`
-2. **Permission Issues**: Ensure Docker has proper permissions to access the `n8n-data` directory
-3. **Container Won't Start**: Check Docker logs with `docker-compose logs n8n`
-
-### Logs
-
-View N8N logs:
-```bash
-docker-compose logs -f n8n
-```
+- **Port conflicts**: Modify port mappings in `docker-compose.yaml`
+- **Permission issues**: Ensure Docker has access to `n8n-data` directory
+- **Container won't start**: Check logs with `docker-compose logs -f`
 
 ### Reset Everything
-
-To start fresh (⚠️ **This will delete all your workflows and data**):
 ```bash
 docker-compose down
 rm -rf n8n-data
 docker-compose up -d
 ```
 
+## Security
+
+⚠️ **Change default password**: Update `changeme` in production
+- Go to N8N Settings → User Management
+- Use environment variables for sensitive data
+- Regular backups of `n8n-data` directory
+
+## File Structure
+
+```
+N8N/
+├── docker-compose.yaml    # Service configuration
+├── n8n-data/             # N8N persistent data
+│   ├── database.sqlite   # Workflow database
+│   └── config/           # Configuration files
+└── README.md             # This file
+```
+
 ## Resources
 
-- [N8N Official Documentation](https://docs.n8n.io/)
-- [N8N Community Forum](https://community.n8n.io/)
-- [N8N GitHub Repository](https://github.com/n8n-io/n8n)
-- [Docker Hub N8N Image](https://hub.docker.com/r/n8nio/n8n)
-
-## Support
-
-For issues specific to this setup, check the troubleshooting section above. For N8N-specific questions, refer to the official documentation or community forum.
+- [N8N Documentation](https://docs.n8n.io/)
+- [Ollama Documentation](https://ollama.ai/docs)
+- [Open WebUI Documentation](https://docs.openwebui.com/)
