@@ -1,0 +1,2900 @@
+{
+  "id": "URQfZnoQgpuZvCxX",
+  "name": "DISTI_SUPPORT_TASKS",
+  "active": true,
+  "publicationStatus": {
+    "status": "published",
+    "versionId": "d0fc89f9-76df-4eb1-95a7-a0552a545d06",
+    "liveVersionId": "d0fc89f9-76df-4eb1-95a7-a0552a545d06",
+    "pendingVersionId": null,
+    "triggers": [
+      {
+        "nodeId": "12e4a840-66b4-4c0e-9393-ef7c512f8e9a",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "1d43c100-33fd-4e3a-995d-97d0948364d3",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "1e2a7d12-dc84-41ae-8251-630272944dab",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "d935b0dc-d396-4c15-83fa-574ccc315d96",
+        "status": "activated",
+        "errorMessage": null
+      }
+    ],
+    "errorMessage": null
+  },
+  "isArchived": false,
+  "versionId": "64af9fd8-8528-4a12-9838-51f051dc745d",
+  "activeVersionId": "d0fc89f9-76df-4eb1-95a7-a0552a545d06",
+  "triggerCount": 1,
+  "nodeCount": 36,
+  "createdAt": "2026-11-30T05:40:39.702Z",
+  "updatedAt": "2026-12-07T09:49:40.876Z",
+  "settings": {
+    "timezone": "Asia/Kolkata",
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "executionTimeout": 600,
+    "errorWorkflow": "PhurU7c50IMCSwAX",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "none"
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "description": "Daily merge of open VM Jira tickets and Datadog job errors into one Slack message with sheet tab names (9:30 IST).",
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Schedule \u00b7 9:30 IST": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Time window (9:30\u2192now)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual \u00b7 test run": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Time window (9:30\u2192now)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Jira open tickets": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Classify tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD \u00b7 Time window (9:30\u2192now)": {
+      "main": [
+        [
+          {
+            "node": "DD API \u00b7 Product fetch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "DD API \u00b7 DPM",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "DD API \u00b7 Connector",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "DD API \u00b7 Shipping",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "VM \u00b7 Jira open tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Classify tickets": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Has tickets?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Has tickets?": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Map ticket columns",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "VM \u00b7 No-ticket skip manual?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Map ticket columns": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Sort by service",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD \u00b7 Read today tab": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Sheet output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD \u00b7 Merge API responses": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Parse & tag streams",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD \u00b7 Sheet output": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Append error rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Read today tab": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Dedupe before append",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Dedupe before append": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Append ticket rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Sort by service": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Skip sheet on manual?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "VM \u00b7 Build VM summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD \u00b7 Parse & tag streams": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Ensure today tab",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "DD \u00b7 Aggregate for Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD API \u00b7 Product fetch": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Merge API responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD API \u00b7 DPM": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Merge API responses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "DD API \u00b7 Connector": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Merge API responses",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "DD API \u00b7 Shipping": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Merge API responses",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 No-ticket skip manual?": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Create tab \u00b7 no tickets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "VM \u00b7 Build VM summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Create tab \u00b7 no tickets": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Read tab \u00b7 no tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Read tab \u00b7 no tickets": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 No-ticket row if needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 No-ticket row if needed": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Has no-ticket row?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Has no-ticket row?": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Append ticket rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "VM \u00b7 Build VM summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Build VM summary": {
+      "main": [
+        [
+          {
+            "node": "Slack \u00b7 Build VM blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack \u00b7 Build VM blocks": {
+      "main": [
+        [
+          {
+            "node": "Slack \u00b7 Post VM summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD \u00b7 Aggregate for Slack": {
+      "main": [
+        [
+          {
+            "node": "Slack \u00b7 Build DD blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack \u00b7 Build DD blocks": {
+      "main": [
+        [
+          {
+            "node": "Slack \u00b7 Post DD summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack \u00b7 Post VM summary": {
+      "main": [
+        [
+          {
+            "node": "Run \u00b7 Mark success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack \u00b7 Post DD summary": {
+      "main": [
+        [
+          {
+            "node": "Run \u00b7 Mark success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Skip sheet on manual?": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Create today tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VM \u00b7 Create today tab": {
+      "main": [
+        [
+          {
+            "node": "VM \u00b7 Read today tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DD \u00b7 Ensure today tab": {
+      "main": [
+        [
+          {
+            "node": "DD \u00b7 Read today tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "1e2a7d12-dc84-41ae-8251-630272944dab",
+      "name": "Schedule \u00b7 9:30 IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        448
+      ],
+      "notesInFlow": true,
+      "notes": "Production trigger: daily 9:30 Asia/Kolkata; starts VM + DD branches."
+    },
+    {
+      "parameters": {
+        "jiraVersion": "cloudOAuth2",
+        "operation": "getAll",
+        "returnAll": true,
+        "options": {
+          "fields": "key,summary,status,created,customfield_26150",
+          "jql": "(\n\"Asset[Short text]\" ~ \"disti-product-manager\"  \nOR \"Asset[Short text]\" ~ \"disti-connector\"  \nOR \"Asset[Short text]\" ~ \"disti-microui\"  \nOR \"Asset[Short text]\" ~ \"shipping-connector\" \n) \nAND status = Open"
+        }
+      },
+      "id": "8cd6e2c5-d0f0-4397-97b2-38c10f429c04",
+      "name": "VM \u00b7 Jira open tickets",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        448,
+        64
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "notes": "Jira: open IAAS VM support tickets for this run.",
+      "credentials": {
+        "jiraSoftwareCloudOAuth2Api": {
+          "id": "4XyNzuYUBaj0XjHU",
+          "name": "Jira SW Cloud account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const nowDt = $now;\nconst staticData = $getWorkflowStaticData('global');\nconst isManual = $execution.mode === 'manual';\nconst vmDocId = '1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY';\nconst ddDocId = '1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14';\nconst slackChannel = 'C090CC2BU2F';\n\nconst sheetTab = nowDt.toFormat('yyyy-MM-dd');\nconst vmSheetTab = nowDt.toFormat('yyyy-MMM-dd');\nconst runSlot = nowDt.set({ hour: 9, minute: 30, second: 0, millisecond: 0 });\nlet windowStart = runSlot.minus({ days: 1 });\n\nif (staticData.lastSuccessAt && !isManual) {\n  const { DateTime } = require('luxon');\n  const last = DateTime.fromISO(staticData.lastSuccessAt);\n  const cap = nowDt.minus({ hours: 72 });\n  const candidate = last < cap ? cap : last;\n  if (candidate < windowStart) windowStart = candidate;\n}\n\nconst windowEnd = nowDt;\nconst runMode = isManual ? 'manual' : 'scheduled';\nconst skipSheetWrites = isManual;\n\nreturn [{\n  json: {\n    yesterday_from: windowStart.toISO(),\n    today_to: windowEnd.toISO(),\n    today_label: sheetTab,\n    vm_sheet_tab: vmSheetTab,\n    window_from_label: windowStart.toFormat('yyyy-MM-dd HH:mm') + ' IST',\n    window_to_label: windowEnd.toFormat('yyyy-MM-dd HH:mm') + ' IST',\n    runMode,\n    skipSheetWrites,\n    slackChannel,\n    vmDocId,\n    vmDocUrl: 'https://docs.google.com/spreadsheets/d/' + vmDocId,\n    ddDocId,\n    ddDocUrl: 'https://docs.google.com/spreadsheets/d/' + ddDocId,\n    ddJvmQueryExclude: ' -\"sun.misc.Unsafe\" -\"terminally deprecated method\"',\n  },\n}];"
+      },
+      "id": "83b68f8b-a224-4e48-8e02-6a6b07bb4867",
+      "name": "DD \u00b7 Time window (9:30\u2192now)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        624
+      ],
+      "notesInFlow": true,
+      "notes": "Computes Datadog from/to and today_label (yyyy-MM-dd) for sheet tab."
+    },
+    {
+      "parameters": {},
+      "id": "12e4a840-66b4-4c0e-9393-ef7c512f8e9a",
+      "name": "Manual \u00b7 test run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        640
+      ],
+      "notesInFlow": true,
+      "notes": "Manual full run; same paths as schedule (use to verify before publish)."
+    },
+    {
+      "parameters": {
+        "jsCode": "const real = items.filter((item) => item.json && item.json.key);\nif (real.length === 0) {\n  return [{ json: { hasTickets: false, ticketCount: 0 } }];\n}\nreturn real.map((item) => ({\n  json: { ...item.json, hasTickets: true, ticketCount: real.length },\n}));"
+      },
+      "id": "773dae4c-6c1f-4c96-b91c-a71d6c5122e7",
+      "name": "VM \u00b7 Classify tickets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        64
+      ],
+      "notesInFlow": true,
+      "notes": "Sets hasTickets from Jira result count."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "has-tickets",
+              "leftValue": "={{ $json.hasTickets }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b928a93e-8e07-4ab7-a97f-5314d3f42b5f",
+      "name": "VM \u00b7 Has tickets?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        64
+      ],
+      "notesInFlow": true,
+      "notes": "If no tickets, skip VM sheet writes; still build VM summary for Slack."
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY",
+          "cachedResultName": "IAAS- VM Tickets"
+        },
+        "title": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}",
+        "options": {}
+      },
+      "id": "96ca21b5-cbe7-41ed-8826-759d69c2515f",
+      "name": "VM \u00b7 Create today tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        -128
+      ],
+      "executeOnce": true,
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput",
+      "notes": "Google Sheets: ensure today's tab on IAAS-VM workbook.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8k9tHJqfdnaiEfB7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "Key",
+              "value": "={{$json[\"key\"]}}"
+            },
+            {
+              "name": "URL",
+              "value": "=https://appdirect.jira.com/browse/{{$json[\"key\"]}}"
+            },
+            {
+              "name": "Status",
+              "value": "={{$json[\"fields\"][\"status\"][\"name\"]}}"
+            },
+            {
+              "name": "Service",
+              "value": "={{ $json.fields.customfield_26150 ? $json.fields.customfield_26150.split('/')[1] : '' }}"
+            },
+            {
+              "name": "Summary",
+              "value": "={{$json[\"fields\"][\"summary\"]}}"
+            },
+            {
+              "name": "Created",
+              "value": "={{$json[\"fields\"][\"created\"].split('T').first()}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8228891e-a1a9-4189-84f8-9e4b4347ca9a",
+      "name": "VM \u00b7 Map ticket columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        64
+      ],
+      "notesInFlow": true,
+      "notes": "Maps Jira fields to sheet columns (Key, Service, etc.)."
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "Service"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "303eb2d4-c6b9-4081-b69d-119292bbf1c4",
+      "name": "VM \u00b7 Sort by service",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        64
+      ],
+      "notesInFlow": true,
+      "notes": "Sort ticket rows by service name before append."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY",
+          "mode": "list",
+          "cachedResultName": "IAAS- VM Tickets"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "674bcbe2-00f9-43a7-957d-486fc92c6060",
+      "name": "VM \u00b7 Append ticket rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        64
+      ],
+      "notesInFlow": true,
+      "notes": "Append mapped ticket rows to today's VM sheet tab.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8k9tHJqfdnaiEfB7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst vmSheetName = tr.vm_sheet_tab || $now.toFormat('yyyy-MMM-dd');\nconst vmDocUrl = tr.vmDocUrl;\nlet rows = [];\ntry {\n  rows = $('VM \u00b7 Map ticket columns').all().map((i) => i.json).filter((j) => j.Key && j.Key !== 'NO VM TICKETS');\n} catch (e) {}\n\nif (!rows.length) {\n  try {\n    const issues = $('VM \u00b7 Classify tickets').all().map((i) => i.json).filter((j) => j.key);\n    for (const j of issues) {\n      const asset = j.fields?.customfield_26150 || '';\n      rows.push({\n        Key: j.key,\n        Service: asset ? String(asset).split('/')[1] || 'unknown' : 'unknown',\n      });\n    }\n  } catch (e2) {}\n}\n\nif (!rows.length) {\n  return [{ json: { vmCount: 0, vmByService: {}, vmSheetName, vmDocUrl, vmKeys: [], hasTickets: false, runMode: tr.runMode } }];\n}\n\nconst byService = {};\nfor (const t of rows) {\n  const svc = t.Service || 'unknown';\n  (byService[svc] ||= []).push(t.Key);\n}\nreturn [{\n  json: {\n    vmCount: rows.length,\n    vmByService: byService,\n    vmSheetName,\n    vmDocUrl,\n    vmKeys: rows.map((t) => t.Key),\n    hasTickets: true,\n    runMode: tr.runMode,\n  },\n}];"
+      },
+      "id": "677e46a3-04e3-4cd5-b323-c6a29c4cf190",
+      "name": "VM \u00b7 Build VM summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        336
+      ],
+      "executeOnce": true,
+      "notesInFlow": true,
+      "notes": "Counts + by-service grouping for Slack merge (Merge input 0)."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14",
+          "mode": "list",
+          "cachedResultName": "DISTI-Support",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_label }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "spreadsheetId",
+              "displayName": "spreadsheetId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "commentUpdateState",
+              "displayName": "commentUpdateState",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sheetId",
+              "displayName": "sheetId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "index",
+              "displayName": "index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sheetType",
+              "displayName": "sheetType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "gridProperties",
+              "displayName": "gridProperties",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "handlingExtraData": "insertInNewColumn",
+          "useAppend": true
+        }
+      },
+      "id": "16602565-a29a-47e5-a121-dc6b38a5074f",
+      "name": "DD \u00b7 Append error rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        640
+      ],
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "Append formatted rows to DISTI-Support.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8k9tHJqfdnaiEfB7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const STREAM_ORDER = ['DPM', 'DISTI-CONNECTOR', 'Shipping-connector'];\n\nfunction reportLabel(lb) {\n  if (['Import Job', 'Product Fetch Job', 'DISTI-PRODUCT-MANAGER'].includes(lb)) return 'DPM';\n  if (lb === 'DISTI-CONNECTOR') return 'DISTI-CONNECTOR';\n  if (lb === 'Shipping-connector') return 'Shipping-connector';\n  return lb || 'Other';\n}\n\nconst tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst parseItems = $('DD \u00b7 Parse & tag streams').all().map((i) => i.json);\nconst meta = parseItems.find((j) => j._ddMeta) || {};\nconst parsed = parseItems.filter((j) => !j._empty && !j._ddMeta);\n\nconst seenId = new Set();\nconst uniqueToday = [];\nfor (const j of parsed) {\n  if (j.logId && seenId.has(j.logId)) continue;\n  const key = reportLabel(j.streamLabel || '') + '|' + (j.service || '') + '|' + String(j.message || '').slice(0, 200);\n  if (!j.logId && seenId.has(key)) continue;\n  if (j.logId) seenId.add(j.logId);\n  else seenId.add(key);\n  uniqueToday.push(j);\n}\n\nlet newToday = [];\ntry {\n  const sheetRows = $('DD \u00b7 Sheet output').all().map((i) => i.json).filter((j) => !j._sheetSkip && j.Stream);\n  newToday = sheetRows.filter((j) => j.Stream !== 'ALL CLEAR');\n} catch (e) {\n  newToday = [];\n}\n\nconst byLabel = {};\nfor (const label of STREAM_ORDER) byLabel[label] = { label, rawToday: 0, uniqueToday: 0, newToday: 0, samples: [] };\n\nfor (const l of parsed) {\n  const lb = reportLabel(l.streamLabel);\n  (byLabel[lb] ||= { label: lb, rawToday: 0, uniqueToday: 0, newToday: 0, samples: [] }).rawToday++;\n}\nfor (const l of uniqueToday) {\n  const lb = reportLabel(l.streamLabel);\n  (byLabel[lb] ||= { label: lb, rawToday: 0, uniqueToday: 0, newToday: 0, samples: [] }).uniqueToday++;\n}\nfor (const l of newToday) {\n  const lb = reportLabel(l.streamLabel || l.Stream);\n  if (byLabel[lb]) byLabel[lb].newToday++;\n}\n\nfor (const label of STREAM_ORDER) {\n  byLabel[label].samples = uniqueToday\n    .filter((l) => reportLabel(l.streamLabel) === label)\n    .slice(0, 3)\n    .map((l) => ({\n      service: l.service,\n      env: l.environment,\n      message: String(l.message || '').slice(0, 120),\n      streamDetail: l.streamLabel,\n    }));\n}\n\nreturn [{\n  json: {\n    streams: STREAM_ORDER.map((l) => ({ ...byLabel[l] })),\n    ddRawToday: parsed.length,\n    ddUniqueToday: uniqueToday.length,\n    ddNewToday: newToday.length,\n    ddTodaySheet: tr.today_label,\n    ddWindowFrom: tr.window_from_label,\n    ddWindowTo: tr.window_to_label,\n    ddDocUrl: tr.ddDocUrl,\n    ddSourcesExpected: meta.ddSourcesExpected ?? 4,\n    ddSourcesOk: meta.ddSourcesOk ?? 0,\n    ddSourcesFailed: meta.ddSourcesFailed ?? 0,\n    ddSourcesComplete: meta.ddSourcesComplete === true,\n    ddTruncated: meta.ddTruncated === true,\n    runMode: tr.runMode,\n    skipSheetWrites: tr.skipSheetWrites === true,\n    slackChannel: tr.slackChannel,\n  },\n}];",
+        "mode": "runOnceForAllItems",
+        "language": "javaScript"
+      },
+      "id": "9dbe0b30-2a95-4751-9f27-9df5e99f63da",
+      "name": "DD \u00b7 Aggregate for Slack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        880
+      ],
+      "executeOnce": true,
+      "notesInFlow": true,
+      "notes": "Per-stream counts/samples for Slack (parallel to sheet append)."
+    },
+    {
+      "parameters": {
+        "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst dd = $input.first().json;\n\nfunction sheetLink(url, label) {\n  return url ? '<' + url + '|' + label + '>' : label;\n}\n\nconst total = dd.ddRawToday ?? 0;\nconst unique = dd.ddUniqueToday ?? 0;\nconst streams = dd.streams || [];\nconst active = streams.filter((s) => (s.uniqueToday || 0) > 0);\nconst skipSheetWrites = dd.skipSheetWrites === true || tr.skipSheetWrites === true;\n\nconst blocks = [\n  { type: 'header', text: { type: 'plain_text', text: 'DISTI support \u00b7 Datadog errors', emoji: true } },\n];\n\nif (skipSheetWrites) {\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: '_Manual test \u2014 DD sheet writes skipped._' },\n  });\n  blocks.push({ type: 'divider' });\n}\nif (dd.ddTruncated) {\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: ':warning: *Datadog results may be truncated* (page limit). Check DISTI-Support sheet and Datadog directly.' },\n  });\n  blocks.push({ type: 'divider' });\n}\nif (!dd.ddSourcesComplete) {\n  blocks.push({\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text: ':warning: *Datadog fetch incomplete* (' + (dd.ddSourcesOk || 0) + '/' + (dd.ddSourcesExpected || 4) + ' sources). Summary may be partial.',\n    },\n  });\n  blocks.push({ type: 'divider' });\n}\n\nif (active.length === 0 && dd.ddSourcesComplete) {\n  blocks.push({\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text:\n        '*Datadog:* _All clear \u2014 no errors in tracked streams._\\n' +\n        '*DD sheet tab:* `' + (dd.ddTodaySheet || tr.today_label) + '` \u00b7 ' + sheetLink(dd.ddDocUrl || tr.ddDocUrl, 'DISTI-Support'),\n    },\n  });\n} else {\n  blocks.push({\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text:\n        '*Datadog error count*\\n' +\n        '\u2022 *Total issues:* ' + total + '\\n' +\n        '\u2022 *Unique issues:* ' + unique + '\\n' +\n        '*DD sheet tab:* `' + (dd.ddTodaySheet || tr.today_label) + '` \u00b7 ' + sheetLink(dd.ddDocUrl || tr.ddDocUrl, 'DISTI-Support'),\n    },\n  });\n  blocks.push({ type: 'divider' });\n  for (const s of streams) {\n    if ((s.uniqueToday || 0) <= 0) continue;\n    const sampleLines = (s.samples || [])\n      .map((x) => {\n        const detail = x.streamDetail ? '[' + x.streamDetail + '] ' : '';\n        return '  \u25e6 ' + detail + '`' + x.service + '` (' + x.env + '): ' + x.message;\n      })\n      .join('\\n') || '  \u25e6 _none_';\n    blocks.push({\n      type: 'section',\n      text: {\n        type: 'mrkdwn',\n        text:\n          '*' + s.label + '*\\n' +\n          '\u2022 Total: *' + (s.rawToday || 0) + '* \u00b7 Unique: *' + (s.uniqueToday || 0) + '*\\n' +\n          sampleLines,\n      },\n    });\n  }\n}\n\nfunction streamUnique(label) {\n  const s = streams.find((x) => x.label === label);\n  return s?.uniqueToday ?? 0;\n}\nconst dpm = streamUnique('DPM');\nconst dc = streamUnique('DISTI-CONNECTOR');\nconst sc = streamUnique('Shipping-connector');\nconst breakdown = '[DPM: ' + dpm + ', DC: ' + dc + ', SC: ' + sc + ']';\n\nconst color = unique > 0 ? '#E8912D' : '#2EB67D';\nconst text = '*DISTI Datadog* \u00b7 Total: ' + total + ' \u00b7 Unique: ' + unique + ' ' + breakdown;\nreturn [{ json: { text, attachments: [{ color, blocks }], slackChannel: dd.slackChannel || tr.slackChannel } }];"
+      },
+      "id": "e7dede7b-14eb-4c53-8be6-be45d477191d",
+      "name": "Slack \u00b7 Build DD blocks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        880
+      ],
+      "notesInFlow": true,
+      "notes": "Block Kit JSON from merged VM + DD payload."
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C090CC2BU2F",
+          "mode": "id"
+        },
+        "messageType": "block",
+        "blocksUi": "={{ { channel: \"C090CC2BU2F\", text: $json.text, attachments: $json.attachments } }}",
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": true
+        }
+      },
+      "id": "1d43c100-33fd-4e3a-995d-97d0948364d3",
+      "name": "Slack \u00b7 Post DD summary",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        2016,
+        880
+      ],
+      "executeOnce": true,
+      "webhookId": "7e2c96b8-a245-46d8-a53b-4a1649f66754",
+      "notesInFlow": true,
+      "notes": "Post to support channel C090CC2BU2F.",
+      "credentials": {
+        "slackApi": {
+          "id": "YoZTyMrHwwzU9ovt",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## DISTI_SUPPORT_TASKS (optimized)\n- **Run context** in `DD \u00b7 Time window` \u2014 9:30\u2192now window, `lastSuccessAt`, manual skips sheets.\n- **Manual** \u2192 Slack to `C090CC2BU2F`, no sheet writes.\n- **Scheduled** \u2192 sheets + Slack; failures \u2192 `DISTI_SUPPORT_ERROR`.\n- Helper JS in repo: `agent-tools/n8n-*.js`.",
+        "height": 220,
+        "width": 520,
+        "color": 5
+      },
+      "id": "e24ceb2b-f986-47aa-b093-440df6a3c309",
+      "name": "Note \u00b7 Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14",
+          "mode": "list",
+          "cachedResultName": "DISTI-Support"
+        },
+        "title": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_label }}",
+        "options": {}
+      },
+      "id": "04f07968-2de1-47a2-b087-57c99faa44a6",
+      "name": "DD \u00b7 Ensure today tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        576
+      ],
+      "executeOnce": true,
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput",
+      "notes": "Create today's yyyy-MM-dd tab on DISTI-Support if missing.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8k9tHJqfdnaiEfB7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14",
+          "mode": "list",
+          "cachedResultName": "DISTI-Support"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_label }}",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "c72a448c-22b1-4b1f-b311-05258861445a",
+      "name": "DD \u00b7 Read today tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        768
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "Read existing rows on today's DISTI-Support tab (dedupe against sheet).",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8k9tHJqfdnaiEfB7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst today = tr.today_label;\nconst skip = tr.skipSheetWrites === true;\n\nconst parseNode = 'DD \u00b7 Parse & tag streams';\nconst parseItems = $(parseNode).all().map((i) => i.json);\nconst meta = parseItems.find((j) => j._ddMeta) || {};\nconst sourcesComplete = meta.ddSourcesComplete === true;\n\nfunction msgKey(j) {\n  return (j.streamLabel || '') + '|' + (j.service || '') + '|' + String(j.message || '').slice(0, 200);\n}\n\n/** Sheet column: 0 when the error appeared once; otherwise total times seen in the window. */\nfunction duplicateColumn(timesSeen) {\n  const n = timesSeen || 1;\n  return n <= 1 ? 0 : n;\n}\n\n/** Append order: PROD \u2192 Telstra test \u2192 Comcast test \u2192 Shared test \u2192 Azr test. */\nfunction sheetPriority(environment, host) {\n  const e = String(environment || '').toLowerCase();\n  const h = String(host || '').toLowerCase();\n  const blob = `${e} ${h}`;\n\n  const prodEnv = /(^|[.\\-])(prod|prd)([.\\-]|$)/.test(e) && !/product|prod-fetch|product-fetch/.test(e);\n  const prodHost = /\\.prod\\.|\\.prd\\.|prod\\.use|use.*\\.prod\\./.test(h);\n  if (prodEnv || prodHost) return { Priority: 'PROD', _priorityRank: 0 };\n  if (/telstra/.test(blob)) return { Priority: 'Telstra test', _priorityRank: 1 };\n  if (/comcast/.test(blob)) return { Priority: 'Comcast test', _priorityRank: 2 };\n  if (/shared\\.test|shared-test/.test(blob)) return { Priority: 'Shared test', _priorityRank: 3 };\n  if (/azr\\.test|azr-test/.test(blob)) return { Priority: 'Azr test', _priorityRank: 4 };\n  return { Priority: 'Shared test', _priorityRank: 3 };\n}\n\nconst STREAM_RANK = {\n  'DISTI-PRODUCT-MANAGER': 0,\n  'Product Fetch Job': 0,\n  'Import Job': 0,\n  'DISTI-CONNECTOR': 1,\n  'Shipping-connector': 2,\n};\nfunction streamRank(streamLabel) {\n  return STREAM_RANK[streamLabel] ?? 9;\n}\n\nconst counts = new Map();\nfor (const item of $('DD \u00b7 Parse & tag streams').all()) {\n  const j = item.json;\n  if (j._ddMeta || j._empty) continue;\n  const key = msgKey(j);\n  counts.set(key, (counts.get(key) || 0) + 1);\n}\n\nconst seenId = new Set();\nconst seenMsg = new Set();\nconst deduped = [];\nfor (const item of $('DD \u00b7 Parse & tag streams').all()) {\n  const j = item.json;\n  if (j._ddMeta || j._empty) continue;\n  if (j.logId && seenId.has(j.logId)) continue;\n  const key = msgKey(j);\n  if (seenMsg.has(key)) continue;\n  if (j.logId) seenId.add(j.logId);\n  seenMsg.add(key);\n  deduped.push({ ...j, duplicateCount: duplicateColumn(counts.get(key)) });\n}\n\nconst parsed = parseItems.filter((j) => !j._empty && !j._ddMeta);\n\nif (skip) {\n  return [{\n    json: {\n      _sheetSkip: true,\n      _aggregateSeed: { parsed, deduped, filtered: deduped, meta, sourcesComplete, sheetStatus: 'skipped_manual' },\n    },\n  }];\n}\n\nconst existingRows = $('DD \u00b7 Read today tab').all();\nconst existingIds = new Set(existingRows.map((r) => r.json.logId).filter(Boolean));\nconst hasAllClear = existingRows.some((r) => {\n  const j = r.json;\n  const stream = String(j.Stream || j.streamLabel || '');\n  return stream === 'ALL CLEAR' || String(j.message || '').toLowerCase().includes('no errors in tracked');\n});\n\nconst fp = (j) => String(j.logId || '') || [j.streamLabel, j.timestamp, String(j.message || '').slice(0, 200)].join('|');\nconst existingFp = new Set(existingRows.map((r) => fp(r.json)).filter((s) => s.length > 2));\n\nlet filtered = deduped.filter((j) => !existingIds.has(j.logId) && !existingFp.has(fp(j)));\n\nfiltered = filtered\n  .map((j) => {\n    const pr = sheetPriority(j.environment, j.host);\n    return { ...j, ...pr };\n  })\n  .sort((a, b) => {\n    if (a._priorityRank !== b._priorityRank) return a._priorityRank - b._priorityRank;\n    const sr = streamRank(a.streamLabel) - streamRank(b.streamLabel);\n    if (sr !== 0) return sr;\n    return String(a.timestamp || '').localeCompare(String(b.timestamp || ''));\n  });\n\nif (filtered.length) {\n  const sheetOps = [];\n  for (const j of filtered) {\n    const { targetSheet, _sheetSkip, stream, streamLabel, url, duplicateCount, _priorityRank, ...rest } = j;\n    const safeUrl = String(url || '').replace(/\"/g, '\"\"');\n    const row = {\n      ...rest,\n      Stream: streamLabel || stream || '',\n      Priority: j.Priority,\n      duplicateCount: duplicateColumn(duplicateCount),\n    };\n    if (safeUrl) row.URL = '=HYPERLINK(\"' + safeUrl + '\", \"DD-ISSUE (Click Here)\")';\n    sheetOps.push({ json: row });\n  }\n  return sheetOps;\n}\n\nif (parsed.length === 0 && !hasAllClear && sourcesComplete) {\n  const now = new Date().toISOString();\n  return [{\n    json: {\n      Stream: 'ALL CLEAR',\n      timestamp: now,\n      status: 'ok',\n      environment: '\u2014',\n      service: '\u2014',\n      host: '\u2014',\n      message: 'No errors in tracked Datadog streams for run window ending ' + today + '.',\n      Priority: '\u2014',\n      duplicateCount: 0,\n    },\n  }];\n}\n\nreturn [{ json: { _sheetSkip: true, sheetStatus: 'nothing_new', _aggregateSeed: { parsed, deduped, meta, sourcesComplete } } }];"
+      },
+      "id": "63ca9a61-7d65-4b8a-9f07-a1e483593a09",
+      "name": "DD \u00b7 Sheet output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        768
+      ],
+      "notesInFlow": true,
+      "notes": "New errors only, or one ALL CLEAR row when window has no errors.",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.us3.datadoghq.com/api/v2/logs/events/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "datadogApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"from\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.yesterday_from }}\",\n    \"to\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_to }}\",\n    \"query\": \"service:disti-product-fetch-job status:error\"\n  },\n  \"sort\": \"timestamp\",\n  \"page\": { \"limit\": 1000 }\n}",
+        "options": {}
+      },
+      "id": "86e886dc-666b-425a-9b52-5e08893809ea",
+      "name": "DD API \u00b7 Product fetch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        304
+      ],
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "notes": "Datadog errors: disti-product-fetch-job in the run window.",
+      "credentials": {
+        "datadogApi": {
+          "id": "HnHyhLDuuoZzRXus",
+          "name": "Datadog account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.us3.datadoghq.com/api/v2/logs/events/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "datadogApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"from\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.yesterday_from }}\",\n    \"to\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_to }}\",\n    \"query\": \"service:disti-product-manager status:error\"\n  },\n  \"sort\": \"timestamp\",\n  \"page\": { \"limit\": 1000 }\n}",
+        "options": {}
+      },
+      "id": "5d2e1732-f5a1-421b-ba42-c37f73887c6d",
+      "name": "DD API \u00b7 DPM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        496
+      ],
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "notes": "Datadog errors: disti-product-manager in the run window.",
+      "credentials": {
+        "datadogApi": {
+          "id": "HnHyhLDuuoZzRXus",
+          "name": "Datadog account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.us3.datadoghq.com/api/v2/logs/events/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "datadogApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"from\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.yesterday_from }}\",\n    \"to\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_to }}\",\n    \"query\": \"service:disti-connector status:error\"\n  },\n  \"sort\": \"timestamp\",\n  \"page\": { \"limit\": 1000 }\n}",
+        "options": {}
+      },
+      "id": "d12cfe5c-4d8e-4903-bf09-005e64a8c96b",
+      "name": "DD API \u00b7 Connector",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        688
+      ],
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "notes": "Datadog errors: disti-connector in the run window.",
+      "credentials": {
+        "datadogApi": {
+          "id": "HnHyhLDuuoZzRXus",
+          "name": "Datadog account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.us3.datadoghq.com/api/v2/logs/events/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "datadogApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"from\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.yesterday_from }}\",\n    \"to\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_to }}\",\n    \"query\": \"service:shipping-connector status:error\"\n  },\n  \"sort\": \"timestamp\",\n  \"page\": { \"limit\": 1000 }\n}",
+        "options": {}
+      },
+      "id": "ac56d8ae-6980-4957-9c06-e67f488c878a",
+      "name": "DD API \u00b7 Shipping",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        880
+      ],
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "notes": "Datadog errors: shipping-connector in the run window.",
+      "credentials": {
+        "datadogApi": {
+          "id": "HnHyhLDuuoZzRXus",
+          "name": "Datadog account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function isJvmStartupNoise(message) {\n  const m = String(message || '');\n  if (!m) return false;\n  const patterns = [/sun\\.misc\\.Unsafe/i,/terminally deprecated method.*sun\\.misc\\.Unsafe/i,/org\\.apache\\.kafka\\.shaded\\.com\\.google\\.protobuf\\.UnsafeUtil/i,/Restricted methods will be blocked/i,/enable-native-access=ALL-UNNAMED/i,/java\\.lang\\.System::load/i,/com\\.github\\.luben\\.zstd/i];\n  return patterns.some((re) => re.test(m));\n}\n\nconst tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst specs = [\n  { stream: 'product_fetch', streamLabel: 'Product Fetch Job' },\n  { stream: 'dpm', streamLabel: 'DISTI-PRODUCT-MANAGER' },\n  { stream: 'disti_connector', streamLabel: 'DISTI-CONNECTOR' },\n  { stream: 'shipping', streamLabel: 'Shipping-connector' },\n];\n\nfunction inputIndex(item, fallback) {\n  const p = item.pairedItem;\n  if (p == null) return fallback;\n  if (Array.isArray(p)) {\n    const inp = p[0]?.input;\n    return inp == null ? fallback : inp;\n  }\n  return p.input == null ? fallback : p.input;\n}\n\nconst responses = $input.all();\nconst out = [];\nlet sourcesOk = 0;\nlet sourcesFailed = 0;\n\nresponses.forEach((item, i) => {\n  const idx = inputIndex(item, i);\n  const spec = specs[idx];\n  if (!spec) {\n    sourcesFailed++;\n    return;\n  }\n  const body = item.json || {};\n  if (body.error || body.errors) {\n    sourcesFailed++;\n    return;\n  }\n  const data = body.data;\n  if (!Array.isArray(data)) {\n    sourcesFailed++;\n    return;\n  }\n  sourcesOk++;\n  for (const log of data) {\n    const msg = log.attributes?.message;\n    if (isJvmStartupNoise(msg)) continue;\n    const importHit = spec.stream === 'dpm' && /ImportPipelineRequested processing failed/i.test(String(msg || ''));\n    const stream = importHit ? 'import_job' : spec.stream;\n    const streamLabel = importHit ? 'Import Job' : spec.streamLabel;\n    const logTime = new Date(log.attributes.timestamp);\n    const from_ts = new Date(logTime.getTime() - 150000).getTime();\n    const to_ts = new Date(logTime.getTime() + 150000).getTime();\n    const env = log.attributes.tags?.find((t) => t.startsWith('env:'))?.replace('env:', '') || 'unknown';\n    const q = 'env:' + env + ' service:' + log.attributes.service;\n    const url = 'https://us3.datadoghq.com/logs?query=' + encodeURIComponent(q) + '&from_ts=' + from_ts + '&to_ts=' + to_ts + '&live=false';\n    out.push({\n      json: {\n        logId: log.id,\n        timestamp: log.attributes.timestamp,\n        status: log.attributes.status,\n        environment: env,\n        service: log.attributes.service,\n        host: log.attributes.host,\n        message: msg,\n        url,\n        stream,\n        streamLabel,\n        targetSheet: tr.today_label,\n      },\n    });\n  }\n});\n\nconst ddSourcesExpected = specs.length;\nout.push({\n  json: {\n    _ddMeta: true,\n    ddSourcesExpected,\n    ddSourcesOk: sourcesOk,\n    ddSourcesFailed: sourcesFailed,\n    ddSourcesComplete: sourcesOk === ddSourcesExpected && sourcesFailed === 0,\n    targetSheet: tr.today_label,\n  },\n});\n\nif (out.length === 1) {\n  return [{ json: { _empty: true, targetSheet: tr.today_label, _ddMeta: true, ddSourcesExpected, ddSourcesOk: sourcesOk, ddSourcesFailed: sourcesFailed, ddSourcesComplete: sourcesOk === ddSourcesExpected } }];\n}\nreturn out;"
+      },
+      "id": "f851cb6c-432f-4aae-8ed2-3fb8b3f07b9b",
+      "name": "DD \u00b7 Parse & tag streams",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        624
+      ],
+      "executeOnce": false,
+      "notesInFlow": true,
+      "notes": "Flatten logs, tag streamLabel, filter JVM noise; targetSheet = today."
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "679c9cb5-e55a-4ba5-b872-f9fbba60dbd2",
+      "name": "DD \u00b7 Merge API responses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        592
+      ],
+      "notesInFlow": true,
+      "notes": "Waits for all five DD API responses in fixed stream order."
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY",
+          "cachedResultName": "IAAS- VM Tickets"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}"
+        },
+        "options": {}
+      },
+      "id": "732ff27a-cde1-4eec-8d68-a330615214b4",
+      "name": "VM \u00b7 Read today tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8k9tHJqfdnaiEfB7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nif (tr.skipSheetWrites) return [];\n\nconst existing = new Set();\ntry {\n  const rows = $('VM \u00b7 Read today tab').all();\n  for (const r of rows) {\n    const k = r.json.Key || r.json.key;\n    if (k) existing.add(String(k));\n  }\n} catch (e) {}\n\nconst out = [];\nfor (const item of $input.all()) {\n  const k = item.json.Key;\n  if (!k || existing.has(String(k))) continue;\n  out.push(item);\n}\nreturn out;"
+      },
+      "id": "dccfb945-fe5a-4615-a5cc-9ad66ce8f2b4",
+      "name": "VM \u00b7 Dedupe before append",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "skip",
+              "leftValue": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.skipSheetWrites }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b9fc7698-f2da-4424-9974-fcf13571e5ac",
+      "name": "VM \u00b7 Skip sheet on manual?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1568,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nif (tr.runMode !== 'manual') {\n  const s = $getWorkflowStaticData('global');\n  s.lastSuccessAt = new Date().toISOString();\n}\nreturn $input.all();"
+      },
+      "id": "2f772672-c34e-4d00-9b0e-96b15b97cb19",
+      "name": "Run \u00b7 Mark success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        576
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "skip-nt",
+              "leftValue": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.skipSheetWrites }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5c6f6d0e-70a3-44b5-8dc3-be8363d5da74",
+      "name": "VM \u00b7 No-ticket skip manual?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY"
+        },
+        "title": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}",
+        "options": {}
+      },
+      "id": "36c18ad6-29cf-49e5-97a2-c621213b81b4",
+      "name": "VM \u00b7 Create tab \u00b7 no tickets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        304
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8k9tHJqfdnaiEfB7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}"
+        },
+        "options": {}
+      },
+      "id": "325559f3-4ca6-462e-98e0-4eb9fffe4092",
+      "name": "VM \u00b7 Read tab \u00b7 no tickets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        304
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8k9tHJqfdnaiEfB7",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nif (tr.skipSheetWrites) return [];\n\nconst marker = 'NO VM TICKETS';\nlet existing = [];\ntry {\n  existing = $('VM \u00b7 Read tab \u00b7 no tickets').all();\n} catch (e) {}\n\nif (existing.some((r) => String(r.json.Key || '') === marker)) {\n  return [{ json: { _noTicketAlready: true } }];\n}\n\nconst today = $now.toFormat('yyyy-MM-dd');\nreturn [{\n  json: {\n    Key: marker,\n    URL: '',\n    Status: 'INFO',\n    Service: '\u2014',\n    Summary:\n      'DISTI_SUPPORT_TASKS ' +\n      tr.runMode +\n      ' run at ' +\n      tr.window_to_label +\n      '; no open VM tickets matched Jira filter.',\n    Created: today,\n  },\n}];"
+      },
+      "id": "da490a2e-143c-4fac-a066-73b16abfa4a3",
+      "name": "VM \u00b7 No-ticket row if needed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        304
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "has-row",
+              "leftValue": "={{ $json.Key }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "08e3a79b-c48f-49ad-b834-1bb4dadc6bc2",
+      "name": "VM \u00b7 Has no-ticket row?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2016,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst vm = $input.first().json;\n\nfunction sheetLink(url, label) {\n  return url ? '<' + url + '|' + label + '>' : label;\n}\n\nconst vmSheetName = tr.vm_sheet_tab || vm.vmSheetName || $now.toFormat('yyyy-MMM-dd');\nconst vmDocUrl = tr.vmDocUrl || vm.vmDocUrl;\nconst vmCount = vm.vmCount || 0;\nconst skipSheetWrites = tr.skipSheetWrites === true;\n\nconst blocks = [\n  { type: 'header', text: { type: 'plain_text', text: 'DISTI support \u00b7 VM tickets', emoji: true } },\n  {\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text:\n        '*Open VM tickets:* ' + vmCount + '\\n' +\n        '*VM sheet tab:* `' + vmSheetName + '` \u00b7 ' + sheetLink(vmDocUrl, 'IAAS- VM Tickets'),\n    },\n  },\n];\n\nif (skipSheetWrites) {\n  blocks.push({ type: 'divider' });\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: '_Manual test \u2014 VM sheet writes skipped._' },\n  });\n}\n\nif (vmCount > 0) {\n  const jiraBase = 'https://appdirect.jira.com/browse/';\n  const vmKeyLine = (vm.vmKeys || []).slice(0, 12).map((k) => '<' + jiraBase + k + '|' + k + '>').join(', ');\n  const vmServiceLines = Object.keys(vm.vmByService || {})\n    .sort((a, b) => (vm.vmByService[b]?.length || 0) - (vm.vmByService[a]?.length || 0))\n    .map((s) => '\u2022 ' + s + ': ' + (vm.vmByService[s]?.length || 0))\n    .join('\\n');\n  blocks.push({ type: 'divider' });\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: '*Keys:* ' + vmKeyLine + '\\n*By service:*\\n' + vmServiceLines },\n  });\n} else if (!skipSheetWrites) {\n  blocks.push({ type: 'divider' });\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: '_No open VM tickets for this run (see sheet tab for status row if logged)._ ' },\n  });\n}\n\nconst color = vmCount > 0 ? '#E8912D' : '#2EB67D';\nconst text = '*DISTI VM* \u00b7 Open tickets: ' + vmCount;\nreturn [{ json: { text, attachments: [{ color, blocks }], slackChannel: tr.slackChannel } }];"
+      },
+      "id": "9af69d61-f642-4e88-b791-78e929a22b18",
+      "name": "Slack \u00b7 Build VM blocks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C090CC2BU2F",
+          "mode": "id"
+        },
+        "messageType": "block",
+        "blocksUi": "={{ { channel: \"C090CC2BU2F\", text: $json.text, attachments: $json.attachments } }}",
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": true
+        }
+      },
+      "id": "d935b0dc-d396-4c15-83fa-574ccc315d96",
+      "name": "Slack \u00b7 Post VM summary",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        2688,
+        336
+      ],
+      "executeOnce": true,
+      "webhookId": "a3dc1739-6ca2-4e7f-85d0-92a65732ce9b",
+      "credentials": {
+        "slackApi": {
+          "id": "YoZTyMrHwwzU9ovt",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "sameAsDraft": false,
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "triggerAtHour": 9,
+                "triggerAtMinute": 30
+              }
+            ]
+          }
+        },
+        "id": "1e2a7d12-dc84-41ae-8251-630272944dab",
+        "name": "Schedule \u00b7 9:30 IST",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          0,
+          448
+        ],
+        "notesInFlow": true,
+        "notes": "Production trigger: daily 9:30 Asia/Kolkata; starts VM + DD branches."
+      },
+      {
+        "parameters": {
+          "jiraVersion": "cloudOAuth2",
+          "operation": "getAll",
+          "returnAll": true,
+          "options": {
+            "fields": "key,summary,status,created,customfield_26150",
+            "jql": "(\n\"Asset[Short text]\" ~ \"disti-product-manager\"  \nOR \"Asset[Short text]\" ~ \"disti-connector\"  \nOR \"Asset[Short text]\" ~ \"disti-microui\"  \nOR \"Asset[Short text]\" ~ \"shipping-connector\" \n) \nAND status = Open"
+          }
+        },
+        "id": "8cd6e2c5-d0f0-4397-97b2-38c10f429c04",
+        "name": "VM \u00b7 Jira open tickets",
+        "type": "n8n-nodes-base.jira",
+        "typeVersion": 1,
+        "position": [
+          448,
+          64
+        ],
+        "alwaysOutputData": true,
+        "notesInFlow": true,
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000,
+        "notes": "Jira: open IAAS VM support tickets for this run.",
+        "credentials": {
+          "jiraSoftwareCloudOAuth2Api": {
+            "id": "4XyNzuYUBaj0XjHU",
+            "name": "Jira SW Cloud account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const nowDt = $now;\nconst staticData = $getWorkflowStaticData('global');\nconst isManual = $execution.mode === 'manual';\nconst vmDocId = '1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY';\nconst ddDocId = '1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14';\nconst slackChannel = 'C090CC2BU2F';\n\nconst sheetTab = nowDt.toFormat('yyyy-MM-dd');\nconst vmSheetTab = nowDt.toFormat('yyyy-MMM-dd');\nconst runSlot = nowDt.set({ hour: 9, minute: 30, second: 0, millisecond: 0 });\nlet windowStart = runSlot.minus({ days: 1 });\n\nif (staticData.lastSuccessAt && !isManual) {\n  const { DateTime } = require('luxon');\n  const last = DateTime.fromISO(staticData.lastSuccessAt);\n  const cap = nowDt.minus({ hours: 72 });\n  const candidate = last < cap ? cap : last;\n  if (candidate < windowStart) windowStart = candidate;\n}\n\nconst windowEnd = nowDt;\nconst runMode = isManual ? 'manual' : 'scheduled';\nconst skipSheetWrites = isManual;\n\nreturn [{\n  json: {\n    yesterday_from: windowStart.toISO(),\n    today_to: windowEnd.toISO(),\n    today_label: sheetTab,\n    vm_sheet_tab: vmSheetTab,\n    window_from_label: windowStart.toFormat('yyyy-MM-dd HH:mm') + ' IST',\n    window_to_label: windowEnd.toFormat('yyyy-MM-dd HH:mm') + ' IST',\n    runMode,\n    skipSheetWrites,\n    slackChannel,\n    vmDocId,\n    vmDocUrl: 'https://docs.google.com/spreadsheets/d/' + vmDocId,\n    ddDocId,\n    ddDocUrl: 'https://docs.google.com/spreadsheets/d/' + ddDocId,\n    ddJvmQueryExclude: ' -\"sun.misc.Unsafe\" -\"terminally deprecated method\"',\n  },\n}];"
+        },
+        "id": "83b68f8b-a224-4e48-8e02-6a6b07bb4867",
+        "name": "DD \u00b7 Time window (9:30\u2192now)",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          224,
+          624
+        ],
+        "notesInFlow": true,
+        "notes": "Computes Datadog from/to and today_label (yyyy-MM-dd) for sheet tab."
+      },
+      {
+        "parameters": {},
+        "id": "12e4a840-66b4-4c0e-9393-ef7c512f8e9a",
+        "name": "Manual \u00b7 test run",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          640
+        ],
+        "notesInFlow": true,
+        "notes": "Manual full run; same paths as schedule (use to verify before publish)."
+      },
+      {
+        "parameters": {
+          "jsCode": "const real = items.filter((item) => item.json && item.json.key);\nif (real.length === 0) {\n  return [{ json: { hasTickets: false, ticketCount: 0 } }];\n}\nreturn real.map((item) => ({\n  json: { ...item.json, hasTickets: true, ticketCount: real.length },\n}));"
+        },
+        "id": "773dae4c-6c1f-4c96-b91c-a71d6c5122e7",
+        "name": "VM \u00b7 Classify tickets",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          672,
+          64
+        ],
+        "notesInFlow": true,
+        "notes": "Sets hasTickets from Jira result count."
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "has-tickets",
+                "leftValue": "={{ $json.hasTickets }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "id": "b928a93e-8e07-4ab7-a97f-5314d3f42b5f",
+        "name": "VM \u00b7 Has tickets?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          896,
+          64
+        ],
+        "notesInFlow": true,
+        "notes": "If no tickets, skip VM sheet writes; still build VM summary for Slack."
+      },
+      {
+        "parameters": {
+          "operation": "create",
+          "documentId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY",
+            "cachedResultName": "IAAS- VM Tickets"
+          },
+          "title": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}",
+          "options": {}
+        },
+        "id": "96ca21b5-cbe7-41ed-8826-759d69c2515f",
+        "name": "VM \u00b7 Create today tab",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          1120,
+          -128
+        ],
+        "executeOnce": true,
+        "notesInFlow": true,
+        "retryOnFail": true,
+        "maxTries": 2,
+        "waitBetweenTries": 1000,
+        "onError": "continueRegularOutput",
+        "notes": "Google Sheets: ensure today's tab on IAAS-VM workbook.",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "keepOnlySet": true,
+          "values": {
+            "string": [
+              {
+                "name": "Key",
+                "value": "={{$json[\"key\"]}}"
+              },
+              {
+                "name": "URL",
+                "value": "=https://appdirect.jira.com/browse/{{$json[\"key\"]}}"
+              },
+              {
+                "name": "Status",
+                "value": "={{$json[\"fields\"][\"status\"][\"name\"]}}"
+              },
+              {
+                "name": "Service",
+                "value": "={{ $json.fields.customfield_26150 ? $json.fields.customfield_26150.split('/')[1] : '' }}"
+              },
+              {
+                "name": "Summary",
+                "value": "={{$json[\"fields\"][\"summary\"]}}"
+              },
+              {
+                "name": "Created",
+                "value": "={{$json[\"fields\"][\"created\"].split('T').first()}}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "8228891e-a1a9-4189-84f8-9e4b4347ca9a",
+        "name": "VM \u00b7 Map ticket columns",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 2,
+        "position": [
+          1120,
+          64
+        ],
+        "notesInFlow": true,
+        "notes": "Maps Jira fields to sheet columns (Key, Service, etc.)."
+      },
+      {
+        "parameters": {
+          "sortFieldsUi": {
+            "sortField": [
+              {
+                "fieldName": "Service"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "303eb2d4-c6b9-4081-b69d-119292bbf1c4",
+        "name": "VM \u00b7 Sort by service",
+        "type": "n8n-nodes-base.sort",
+        "typeVersion": 1,
+        "position": [
+          1344,
+          64
+        ],
+        "notesInFlow": true,
+        "notes": "Sort ticket rows by service name before append."
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY",
+            "mode": "list",
+            "cachedResultName": "IAAS- VM Tickets"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {}
+          },
+          "options": {}
+        },
+        "id": "674bcbe2-00f9-43a7-957d-486fc92c6060",
+        "name": "VM \u00b7 Append ticket rows",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.2,
+        "position": [
+          2240,
+          64
+        ],
+        "notesInFlow": true,
+        "notes": "Append mapped ticket rows to today's VM sheet tab.",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst vmSheetName = tr.vm_sheet_tab || $now.toFormat('yyyy-MMM-dd');\nconst vmDocUrl = tr.vmDocUrl;\nlet rows = [];\ntry {\n  rows = $('VM \u00b7 Map ticket columns').all().map((i) => i.json).filter((j) => j.Key && j.Key !== 'NO VM TICKETS');\n} catch (e) {}\n\nif (!rows.length) {\n  try {\n    const issues = $('VM \u00b7 Classify tickets').all().map((i) => i.json).filter((j) => j.key);\n    for (const j of issues) {\n      const asset = j.fields?.customfield_26150 || '';\n      rows.push({\n        Key: j.key,\n        Service: asset ? String(asset).split('/')[1] || 'unknown' : 'unknown',\n      });\n    }\n  } catch (e2) {}\n}\n\nif (!rows.length) {\n  return [{ json: { vmCount: 0, vmByService: {}, vmSheetName, vmDocUrl, vmKeys: [], hasTickets: false, runMode: tr.runMode } }];\n}\n\nconst byService = {};\nfor (const t of rows) {\n  const svc = t.Service || 'unknown';\n  (byService[svc] ||= []).push(t.Key);\n}\nreturn [{\n  json: {\n    vmCount: rows.length,\n    vmByService: byService,\n    vmSheetName,\n    vmDocUrl,\n    vmKeys: rows.map((t) => t.Key),\n    hasTickets: true,\n    runMode: tr.runMode,\n  },\n}];"
+        },
+        "id": "677e46a3-04e3-4cd5-b323-c6a29c4cf190",
+        "name": "VM \u00b7 Build VM summary",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2240,
+          336
+        ],
+        "executeOnce": true,
+        "notesInFlow": true,
+        "notes": "Counts + by-service grouping for Slack merge (Merge input 0)."
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14",
+            "mode": "list",
+            "cachedResultName": "DISTI-Support",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_label }}",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "spreadsheetId",
+                "displayName": "spreadsheetId",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "commentUpdateState",
+                "displayName": "commentUpdateState",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "sheetId",
+                "displayName": "sheetId",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "title",
+                "displayName": "title",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "index",
+                "displayName": "index",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "sheetType",
+                "displayName": "sheetType",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "gridProperties",
+                "displayName": "gridProperties",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {
+            "handlingExtraData": "insertInNewColumn",
+            "useAppend": true
+          }
+        },
+        "id": "16602565-a29a-47e5-a121-dc6b38a5074f",
+        "name": "DD \u00b7 Append error rows",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1568,
+          640
+        ],
+        "notesInFlow": true,
+        "onError": "continueRegularOutput",
+        "notes": "Append formatted rows to DISTI-Support.",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const STREAM_ORDER = ['DPM', 'DISTI-CONNECTOR', 'Shipping-connector'];\n\nfunction reportLabel(lb) {\n  if (['Import Job', 'Product Fetch Job', 'DISTI-PRODUCT-MANAGER'].includes(lb)) return 'DPM';\n  if (lb === 'DISTI-CONNECTOR') return 'DISTI-CONNECTOR';\n  if (lb === 'Shipping-connector') return 'Shipping-connector';\n  return lb || 'Other';\n}\n\nconst tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst parseItems = $('DD \u00b7 Parse & tag streams').all().map((i) => i.json);\nconst meta = parseItems.find((j) => j._ddMeta) || {};\nconst parsed = parseItems.filter((j) => !j._empty && !j._ddMeta);\n\nconst seenId = new Set();\nconst uniqueToday = [];\nfor (const j of parsed) {\n  if (j.logId && seenId.has(j.logId)) continue;\n  const key = reportLabel(j.streamLabel || '') + '|' + (j.service || '') + '|' + String(j.message || '').slice(0, 200);\n  if (!j.logId && seenId.has(key)) continue;\n  if (j.logId) seenId.add(j.logId);\n  else seenId.add(key);\n  uniqueToday.push(j);\n}\n\nconst sheetRows = $('DD \u00b7 Sheet output').all().map((i) => i.json).filter((j) => !j._sheetSkip && j.Stream);\nconst newToday = sheetRows.filter((j) => j.Stream !== 'ALL CLEAR');\n\nconst byLabel = {};\nfor (const label of STREAM_ORDER) byLabel[label] = { label, rawToday: 0, uniqueToday: 0, newToday: 0, samples: [] };\n\nfor (const l of parsed) {\n  const lb = reportLabel(l.streamLabel);\n  (byLabel[lb] ||= { label: lb, rawToday: 0, uniqueToday: 0, newToday: 0, samples: [] }).rawToday++;\n}\nfor (const l of uniqueToday) {\n  const lb = reportLabel(l.streamLabel);\n  (byLabel[lb] ||= { label: lb, rawToday: 0, uniqueToday: 0, newToday: 0, samples: [] }).uniqueToday++;\n}\nfor (const l of newToday) {\n  const lb = reportLabel(l.streamLabel || l.Stream);\n  if (byLabel[lb]) byLabel[lb].newToday++;\n}\n\nfor (const label of STREAM_ORDER) {\n  byLabel[label].samples = uniqueToday\n    .filter((l) => reportLabel(l.streamLabel) === label)\n    .slice(0, 3)\n    .map((l) => ({\n      service: l.service,\n      env: l.environment,\n      message: String(l.message || '').slice(0, 120),\n      streamDetail: l.streamLabel,\n    }));\n}\n\nreturn [{\n  json: {\n    streams: STREAM_ORDER.map((l) => ({ ...byLabel[l] })),\n    ddRawToday: parsed.length,\n    ddUniqueToday: uniqueToday.length,\n    ddNewToday: newToday.length,\n    ddTodaySheet: tr.today_label,\n    ddWindowFrom: tr.window_from_label,\n    ddWindowTo: tr.window_to_label,\n    ddDocUrl: tr.ddDocUrl,\n    ddSourcesExpected: meta.ddSourcesExpected ?? 4,\n    ddSourcesOk: meta.ddSourcesOk ?? 0,\n    ddSourcesFailed: meta.ddSourcesFailed ?? 0,\n    ddSourcesComplete: meta.ddSourcesComplete === true,\n    ddTruncated: meta.ddTruncated === true,\n    runMode: tr.runMode,\n    skipSheetWrites: tr.skipSheetWrites === true,\n    slackChannel: tr.slackChannel,\n  },\n}];"
+        },
+        "id": "9dbe0b30-2a95-4751-9f27-9df5e99f63da",
+        "name": "DD \u00b7 Aggregate for Slack",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1568,
+          880
+        ],
+        "executeOnce": true,
+        "notesInFlow": true,
+        "notes": "Per-stream counts/samples for Slack (parallel to sheet append)."
+      },
+      {
+        "parameters": {
+          "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst dd = $input.first().json;\n\nfunction sheetLink(url, label) {\n  return url ? '<' + url + '|' + label + '>' : label;\n}\n\nconst total = dd.ddRawToday ?? 0;\nconst unique = dd.ddUniqueToday ?? 0;\nconst streams = dd.streams || [];\nconst active = streams.filter((s) => (s.uniqueToday || 0) > 0);\nconst skipSheetWrites = dd.skipSheetWrites === true || tr.skipSheetWrites === true;\n\nconst blocks = [\n  { type: 'header', text: { type: 'plain_text', text: 'DISTI support \u00b7 Datadog errors', emoji: true } },\n];\n\nif (skipSheetWrites) {\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: '_Manual test \u2014 DD sheet writes skipped._' },\n  });\n  blocks.push({ type: 'divider' });\n}\nif (dd.ddTruncated) {\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: ':warning: *Datadog results may be truncated* (page limit). Check DISTI-Support sheet and Datadog directly.' },\n  });\n  blocks.push({ type: 'divider' });\n}\nif (!dd.ddSourcesComplete) {\n  blocks.push({\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text: ':warning: *Datadog fetch incomplete* (' + (dd.ddSourcesOk || 0) + '/' + (dd.ddSourcesExpected || 4) + ' sources). Summary may be partial.',\n    },\n  });\n  blocks.push({ type: 'divider' });\n}\n\nif (active.length === 0 && dd.ddSourcesComplete) {\n  blocks.push({\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text:\n        '*Datadog:* _All clear \u2014 no errors in tracked streams._\\n' +\n        '*DD sheet tab:* `' + (dd.ddTodaySheet || tr.today_label) + '` \u00b7 ' + sheetLink(dd.ddDocUrl || tr.ddDocUrl, 'DISTI-Support'),\n    },\n  });\n} else {\n  blocks.push({\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text:\n        '*Datadog error count*\\n' +\n        '\u2022 *Total issues:* ' + total + '\\n' +\n        '\u2022 *Unique issues:* ' + unique + '\\n' +\n        '*DD sheet tab:* `' + (dd.ddTodaySheet || tr.today_label) + '` \u00b7 ' + sheetLink(dd.ddDocUrl || tr.ddDocUrl, 'DISTI-Support'),\n    },\n  });\n  blocks.push({ type: 'divider' });\n  for (const s of streams) {\n    if ((s.uniqueToday || 0) <= 0) continue;\n    const sampleLines = (s.samples || [])\n      .map((x) => {\n        const detail = x.streamDetail ? '[' + x.streamDetail + '] ' : '';\n        return '  \u25e6 ' + detail + '`' + x.service + '` (' + x.env + '): ' + x.message;\n      })\n      .join('\\n') || '  \u25e6 _none_';\n    blocks.push({\n      type: 'section',\n      text: {\n        type: 'mrkdwn',\n        text:\n          '*' + s.label + '*\\n' +\n          '\u2022 Total: *' + (s.rawToday || 0) + '* \u00b7 Unique: *' + (s.uniqueToday || 0) + '*\\n' +\n          sampleLines,\n      },\n    });\n  }\n}\n\nfunction streamUnique(label) {\n  const s = streams.find((x) => x.label === label);\n  return s?.uniqueToday ?? 0;\n}\nconst dpm = streamUnique('DPM');\nconst dc = streamUnique('DISTI-CONNECTOR');\nconst sc = streamUnique('Shipping-connector');\nconst breakdown = '[DPM: ' + dpm + ', DC: ' + dc + ', SC: ' + sc + ']';\n\nconst color = unique > 0 ? '#E8912D' : '#2EB67D';\nconst text = '*DISTI Datadog* \u00b7 Total: ' + total + ' \u00b7 Unique: ' + unique + ' ' + breakdown;\nreturn [{ json: { text, attachments: [{ color, blocks }], slackChannel: dd.slackChannel || tr.slackChannel } }];"
+        },
+        "id": "e7dede7b-14eb-4c53-8be6-be45d477191d",
+        "name": "Slack \u00b7 Build DD blocks",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          880
+        ],
+        "notesInFlow": true,
+        "notes": "Block Kit JSON from merged VM + DD payload."
+      },
+      {
+        "parameters": {
+          "select": "channel",
+          "channelId": {
+            "__rl": true,
+            "value": "C090CC2BU2F",
+            "mode": "id"
+          },
+          "messageType": "block",
+          "blocksUi": "={{ { channel: \"C090CC2BU2F\", text: $json.text, attachments: $json.attachments } }}",
+          "text": "={{ $json.text }}",
+          "otherOptions": {
+            "includeLinkToWorkflow": false,
+            "mrkdwn": true
+          }
+        },
+        "id": "1d43c100-33fd-4e3a-995d-97d0948364d3",
+        "name": "Slack \u00b7 Post DD summary",
+        "type": "n8n-nodes-base.slack",
+        "typeVersion": 2.7,
+        "position": [
+          2016,
+          880
+        ],
+        "executeOnce": true,
+        "webhookId": "7e2c96b8-a245-46d8-a53b-4a1649f66754",
+        "notesInFlow": true,
+        "notes": "Post to support channel C090CC2BU2F.",
+        "credentials": {
+          "slackApi": {
+            "id": "YoZTyMrHwwzU9ovt",
+            "name": "Slack account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## DISTI_SUPPORT_TASKS (optimized)\n- **Run context** in `DD \u00b7 Time window` \u2014 9:30\u2192now window, `lastSuccessAt`, manual skips sheets.\n- **Manual** \u2192 Slack to `C090CC2BU2F`, no sheet writes.\n- **Scheduled** \u2192 sheets + Slack; failures \u2192 `DISTI_SUPPORT_ERROR`.\n- Helper JS in repo: `agent-tools/n8n-*.js`.",
+          "height": 220,
+          "width": 520,
+          "color": 5
+        },
+        "id": "e24ceb2b-f986-47aa-b093-440df6a3c309",
+        "name": "Note \u00b7 Overview",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          912,
+          512
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "create",
+          "documentId": {
+            "__rl": true,
+            "value": "1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14",
+            "mode": "list",
+            "cachedResultName": "DISTI-Support"
+          },
+          "title": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_label }}",
+          "options": {}
+        },
+        "id": "04f07968-2de1-47a2-b087-57c99faa44a6",
+        "name": "DD \u00b7 Ensure today tab",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1120,
+          576
+        ],
+        "executeOnce": true,
+        "notesInFlow": true,
+        "retryOnFail": true,
+        "maxTries": 2,
+        "waitBetweenTries": 1000,
+        "onError": "continueRegularOutput",
+        "notes": "Create today's yyyy-MM-dd tab on DISTI-Support if missing.",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14",
+            "mode": "list",
+            "cachedResultName": "DISTI-Support"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_label }}",
+            "mode": "name"
+          },
+          "options": {}
+        },
+        "id": "c72a448c-22b1-4b1f-b311-05258861445a",
+        "name": "DD \u00b7 Read today tab",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1120,
+          768
+        ],
+        "alwaysOutputData": true,
+        "executeOnce": true,
+        "notesInFlow": true,
+        "onError": "continueRegularOutput",
+        "notes": "Read existing rows on today's DISTI-Support tab (dedupe against sheet).",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst today = tr.today_label;\nconst skip = tr.skipSheetWrites === true;\n\nconst parseNode = 'DD \u00b7 Parse & tag streams';\nconst parseItems = $(parseNode).all().map((i) => i.json);\nconst meta = parseItems.find((j) => j._ddMeta) || {};\nconst sourcesComplete = meta.ddSourcesComplete === true;\n\nfunction msgKey(j) {\n  return (j.streamLabel || '') + '|' + (j.service || '') + '|' + String(j.message || '').slice(0, 200);\n}\n\n/** Sheet column: 0 when the error appeared once; otherwise total times seen in the window. */\nfunction duplicateColumn(timesSeen) {\n  const n = timesSeen || 1;\n  return n <= 1 ? 0 : n;\n}\n\n/** Append order: PROD \u2192 Telstra test \u2192 Comcast test \u2192 Shared test \u2192 Azr test. */\nfunction sheetPriority(environment, host) {\n  const e = String(environment || '').toLowerCase();\n  const h = String(host || '').toLowerCase();\n  const blob = `${e} ${h}`;\n\n  const prodEnv = /(^|[.\\-])(prod|prd)([.\\-]|$)/.test(e) && !/product|prod-fetch|product-fetch/.test(e);\n  const prodHost = /\\.prod\\.|\\.prd\\.|prod\\.use|use.*\\.prod\\./.test(h);\n  if (prodEnv || prodHost) return { Priority: 'PROD', _priorityRank: 0 };\n  if (/telstra/.test(blob)) return { Priority: 'Telstra test', _priorityRank: 1 };\n  if (/comcast/.test(blob)) return { Priority: 'Comcast test', _priorityRank: 2 };\n  if (/shared\\.test|shared-test/.test(blob)) return { Priority: 'Shared test', _priorityRank: 3 };\n  if (/azr\\.test|azr-test/.test(blob)) return { Priority: 'Azr test', _priorityRank: 4 };\n  return { Priority: 'Shared test', _priorityRank: 3 };\n}\n\nconst STREAM_RANK = {\n  'DISTI-PRODUCT-MANAGER': 0,\n  'Product Fetch Job': 0,\n  'Import Job': 0,\n  'DISTI-CONNECTOR': 1,\n  'Shipping-connector': 2,\n};\nfunction streamRank(streamLabel) {\n  return STREAM_RANK[streamLabel] ?? 9;\n}\n\nconst counts = new Map();\nfor (const item of $('DD \u00b7 Parse & tag streams').all()) {\n  const j = item.json;\n  if (j._ddMeta || j._empty) continue;\n  const key = msgKey(j);\n  counts.set(key, (counts.get(key) || 0) + 1);\n}\n\nconst seenId = new Set();\nconst seenMsg = new Set();\nconst deduped = [];\nfor (const item of $('DD \u00b7 Parse & tag streams').all()) {\n  const j = item.json;\n  if (j._ddMeta || j._empty) continue;\n  if (j.logId && seenId.has(j.logId)) continue;\n  const key = msgKey(j);\n  if (seenMsg.has(key)) continue;\n  if (j.logId) seenId.add(j.logId);\n  seenMsg.add(key);\n  deduped.push({ ...j, duplicateCount: duplicateColumn(counts.get(key)) });\n}\n\nconst parsed = parseItems.filter((j) => !j._empty && !j._ddMeta);\n\nif (skip) {\n  return [{\n    json: {\n      _sheetSkip: true,\n      _aggregateSeed: { parsed, deduped, filtered: deduped, meta, sourcesComplete, sheetStatus: 'skipped_manual' },\n    },\n  }];\n}\n\nconst existingRows = $('DD \u00b7 Read today tab').all();\nconst existingIds = new Set(existingRows.map((r) => r.json.logId).filter(Boolean));\nconst hasAllClear = existingRows.some((r) => {\n  const j = r.json;\n  const stream = String(j.Stream || j.streamLabel || '');\n  return stream === 'ALL CLEAR' || String(j.message || '').toLowerCase().includes('no errors in tracked');\n});\n\nconst fp = (j) => String(j.logId || '') || [j.streamLabel, j.timestamp, String(j.message || '').slice(0, 200)].join('|');\nconst existingFp = new Set(existingRows.map((r) => fp(r.json)).filter((s) => s.length > 2));\n\nlet filtered = deduped.filter((j) => !existingIds.has(j.logId) && !existingFp.has(fp(j)));\n\nfiltered = filtered\n  .map((j) => {\n    const pr = sheetPriority(j.environment, j.host);\n    return { ...j, ...pr };\n  })\n  .sort((a, b) => {\n    if (a._priorityRank !== b._priorityRank) return a._priorityRank - b._priorityRank;\n    const sr = streamRank(a.streamLabel) - streamRank(b.streamLabel);\n    if (sr !== 0) return sr;\n    return String(a.timestamp || '').localeCompare(String(b.timestamp || ''));\n  });\n\nif (filtered.length) {\n  const sheetOps = [];\n  for (const j of filtered) {\n    const { targetSheet, _sheetSkip, stream, streamLabel, url, duplicateCount, _priorityRank, ...rest } = j;\n    const safeUrl = String(url || '').replace(/\"/g, '\"\"');\n    const row = {\n      ...rest,\n      Stream: streamLabel || stream || '',\n      Priority: j.Priority,\n      duplicateCount: duplicateColumn(duplicateCount),\n    };\n    if (safeUrl) row.URL = '=HYPERLINK(\"' + safeUrl + '\", \"DD-ISSUE (Click Here)\")';\n    sheetOps.push({ json: row });\n  }\n  return sheetOps;\n}\n\nif (parsed.length === 0 && !hasAllClear && sourcesComplete) {\n  const now = new Date().toISOString();\n  return [{\n    json: {\n      Stream: 'ALL CLEAR',\n      timestamp: now,\n      status: 'ok',\n      environment: '\u2014',\n      service: '\u2014',\n      host: '\u2014',\n      message: 'No errors in tracked Datadog streams for run window ending ' + today + '.',\n      Priority: '\u2014',\n      duplicateCount: 0,\n    },\n  }];\n}\n\nreturn [{ json: { _sheetSkip: true, sheetStatus: 'nothing_new', _aggregateSeed: { parsed, deduped, meta, sourcesComplete } } }];"
+        },
+        "id": "63ca9a61-7d65-4b8a-9f07-a1e483593a09",
+        "name": "DD \u00b7 Sheet output",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1344,
+          768
+        ],
+        "notesInFlow": true,
+        "notes": "New errors only, or one ALL CLEAR row when window has no errors."
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.us3.datadoghq.com/api/v2/logs/events/search",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "datadogApi",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"filter\": {\n    \"from\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.yesterday_from }}\",\n    \"to\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_to }}\",\n    \"query\": \"service:disti-product-fetch-job status:error\"\n  },\n  \"sort\": \"timestamp\",\n  \"page\": { \"limit\": 1000 }\n}",
+          "options": {}
+        },
+        "id": "86e886dc-666b-425a-9b52-5e08893809ea",
+        "name": "DD API \u00b7 Product fetch",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          448,
+          304
+        ],
+        "notesInFlow": true,
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000,
+        "notes": "Datadog errors: disti-product-fetch-job in the run window.",
+        "credentials": {
+          "datadogApi": {
+            "id": "HnHyhLDuuoZzRXus",
+            "name": "Datadog account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.us3.datadoghq.com/api/v2/logs/events/search",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "datadogApi",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"filter\": {\n    \"from\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.yesterday_from }}\",\n    \"to\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_to }}\",\n    \"query\": \"service:disti-product-manager status:error\"\n  },\n  \"sort\": \"timestamp\",\n  \"page\": { \"limit\": 1000 }\n}",
+          "options": {}
+        },
+        "id": "5d2e1732-f5a1-421b-ba42-c37f73887c6d",
+        "name": "DD API \u00b7 DPM",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          448,
+          496
+        ],
+        "notesInFlow": true,
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000,
+        "notes": "Datadog errors: disti-product-manager in the run window.",
+        "credentials": {
+          "datadogApi": {
+            "id": "HnHyhLDuuoZzRXus",
+            "name": "Datadog account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.us3.datadoghq.com/api/v2/logs/events/search",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "datadogApi",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"filter\": {\n    \"from\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.yesterday_from }}\",\n    \"to\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_to }}\",\n    \"query\": \"service:disti-connector status:error\"\n  },\n  \"sort\": \"timestamp\",\n  \"page\": { \"limit\": 1000 }\n}",
+          "options": {}
+        },
+        "id": "d12cfe5c-4d8e-4903-bf09-005e64a8c96b",
+        "name": "DD API \u00b7 Connector",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          448,
+          688
+        ],
+        "notesInFlow": true,
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000,
+        "notes": "Datadog errors: disti-connector in the run window.",
+        "credentials": {
+          "datadogApi": {
+            "id": "HnHyhLDuuoZzRXus",
+            "name": "Datadog account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.us3.datadoghq.com/api/v2/logs/events/search",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "datadogApi",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"filter\": {\n    \"from\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.yesterday_from }}\",\n    \"to\": \"{{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.today_to }}\",\n    \"query\": \"service:shipping-connector status:error\"\n  },\n  \"sort\": \"timestamp\",\n  \"page\": { \"limit\": 1000 }\n}",
+          "options": {}
+        },
+        "id": "ac56d8ae-6980-4957-9c06-e67f488c878a",
+        "name": "DD API \u00b7 Shipping",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          448,
+          880
+        ],
+        "notesInFlow": true,
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000,
+        "notes": "Datadog errors: shipping-connector in the run window.",
+        "credentials": {
+          "datadogApi": {
+            "id": "HnHyhLDuuoZzRXus",
+            "name": "Datadog account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "function isJvmStartupNoise(message) {\n  const m = String(message || '');\n  if (!m) return false;\n  const patterns = [/sun\\.misc\\.Unsafe/i,/terminally deprecated method.*sun\\.misc\\.Unsafe/i,/org\\.apache\\.kafka\\.shaded\\.com\\.google\\.protobuf\\.UnsafeUtil/i,/Restricted methods will be blocked/i,/enable-native-access=ALL-UNNAMED/i,/java\\.lang\\.System::load/i,/com\\.github\\.luben\\.zstd/i];\n  return patterns.some((re) => re.test(m));\n}\n\nconst tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst specs = [\n  { stream: 'product_fetch', streamLabel: 'Product Fetch Job' },\n  { stream: 'dpm', streamLabel: 'DISTI-PRODUCT-MANAGER' },\n  { stream: 'disti_connector', streamLabel: 'DISTI-CONNECTOR' },\n  { stream: 'shipping', streamLabel: 'Shipping-connector' },\n];\n\nfunction inputIndex(item, fallback) {\n  const p = item.pairedItem;\n  if (p == null) return fallback;\n  if (Array.isArray(p)) {\n    const inp = p[0]?.input;\n    return inp == null ? fallback : inp;\n  }\n  return p.input == null ? fallback : p.input;\n}\n\nconst responses = $input.all();\nconst out = [];\nlet sourcesOk = 0;\nlet sourcesFailed = 0;\n\nresponses.forEach((item, i) => {\n  const idx = inputIndex(item, i);\n  const spec = specs[idx];\n  if (!spec) {\n    sourcesFailed++;\n    return;\n  }\n  const body = item.json || {};\n  if (body.error || body.errors) {\n    sourcesFailed++;\n    return;\n  }\n  const data = body.data;\n  if (!Array.isArray(data)) {\n    sourcesFailed++;\n    return;\n  }\n  sourcesOk++;\n  for (const log of data) {\n    const msg = log.attributes?.message;\n    if (isJvmStartupNoise(msg)) continue;\n    const importHit = spec.stream === 'dpm' && /ImportPipelineRequested processing failed/i.test(String(msg || ''));\n    const stream = importHit ? 'import_job' : spec.stream;\n    const streamLabel = importHit ? 'Import Job' : spec.streamLabel;\n    const logTime = new Date(log.attributes.timestamp);\n    const from_ts = new Date(logTime.getTime() - 150000).getTime();\n    const to_ts = new Date(logTime.getTime() + 150000).getTime();\n    const env = log.attributes.tags?.find((t) => t.startsWith('env:'))?.replace('env:', '') || 'unknown';\n    const q = 'env:' + env + ' service:' + log.attributes.service;\n    const url = 'https://us3.datadoghq.com/logs?query=' + encodeURIComponent(q) + '&from_ts=' + from_ts + '&to_ts=' + to_ts + '&live=false';\n    out.push({\n      json: {\n        logId: log.id,\n        timestamp: log.attributes.timestamp,\n        status: log.attributes.status,\n        environment: env,\n        service: log.attributes.service,\n        host: log.attributes.host,\n        message: msg,\n        url,\n        stream,\n        streamLabel,\n        targetSheet: tr.today_label,\n      },\n    });\n  }\n});\n\nconst ddSourcesExpected = specs.length;\nout.push({\n  json: {\n    _ddMeta: true,\n    ddSourcesExpected,\n    ddSourcesOk: sourcesOk,\n    ddSourcesFailed: sourcesFailed,\n    ddSourcesComplete: sourcesOk === ddSourcesExpected && sourcesFailed === 0,\n    targetSheet: tr.today_label,\n  },\n});\n\nif (out.length === 1) {\n  return [{ json: { _empty: true, targetSheet: tr.today_label, _ddMeta: true, ddSourcesExpected, ddSourcesOk: sourcesOk, ddSourcesFailed: sourcesFailed, ddSourcesComplete: sourcesOk === ddSourcesExpected } }];\n}\nreturn out;"
+        },
+        "id": "f851cb6c-432f-4aae-8ed2-3fb8b3f07b9b",
+        "name": "DD \u00b7 Parse & tag streams",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          896,
+          624
+        ],
+        "executeOnce": false,
+        "notesInFlow": true,
+        "notes": "Flatten logs, tag streamLabel, filter JVM noise; targetSheet = today."
+      },
+      {
+        "parameters": {
+          "numberInputs": 4
+        },
+        "id": "679c9cb5-e55a-4ba5-b872-f9fbba60dbd2",
+        "name": "DD \u00b7 Merge API responses",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          672,
+          592
+        ],
+        "notesInFlow": true,
+        "notes": "Waits for all five DD API responses in fixed stream order."
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY",
+            "cachedResultName": "IAAS- VM Tickets"
+          },
+          "sheetName": {
+            "__rl": true,
+            "mode": "name",
+            "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}"
+          },
+          "options": {}
+        },
+        "id": "732ff27a-cde1-4eec-8d68-a330615214b4",
+        "name": "VM \u00b7 Read today tab",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1792,
+          0
+        ],
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nif (tr.skipSheetWrites) return [];\n\nconst existing = new Set();\ntry {\n  const rows = $('VM \u00b7 Read today tab').all();\n  for (const r of rows) {\n    const k = r.json.Key || r.json.key;\n    if (k) existing.add(String(k));\n  }\n} catch (e) {}\n\nconst out = [];\nfor (const item of $input.all()) {\n  const k = item.json.Key;\n  if (!k || existing.has(String(k))) continue;\n  out.push(item);\n}\nreturn out;"
+        },
+        "id": "dccfb945-fe5a-4615-a5cc-9ad66ce8f2b4",
+        "name": "VM \u00b7 Dedupe before append",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2016,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "skip",
+                "leftValue": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.skipSheetWrites }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "notEquals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "id": "b9fc7698-f2da-4424-9974-fcf13571e5ac",
+        "name": "VM \u00b7 Skip sheet on manual?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          1568,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nif (tr.runMode !== 'manual') {\n  const s = $getWorkflowStaticData('global');\n  s.lastSuccessAt = new Date().toISOString();\n}\nreturn $input.all();"
+        },
+        "id": "2f772672-c34e-4d00-9b0e-96b15b97cb19",
+        "name": "Run \u00b7 Mark success",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2912,
+          576
+        ],
+        "executeOnce": true
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "skip-nt",
+                "leftValue": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.skipSheetWrites }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "notEquals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "id": "5c6f6d0e-70a3-44b5-8dc3-be8363d5da74",
+        "name": "VM \u00b7 No-ticket skip manual?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          1120,
+          384
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "create",
+          "documentId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY"
+          },
+          "title": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}",
+          "options": {}
+        },
+        "id": "36c18ad6-29cf-49e5-97a2-c621213b81b4",
+        "name": "VM \u00b7 Create tab \u00b7 no tickets",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          1344,
+          304
+        ],
+        "retryOnFail": true,
+        "maxTries": 2,
+        "executeOnce": true,
+        "onError": "continueRegularOutput",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY"
+          },
+          "sheetName": {
+            "__rl": true,
+            "mode": "name",
+            "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}"
+          },
+          "options": {}
+        },
+        "id": "325559f3-4ca6-462e-98e0-4eb9fffe4092",
+        "name": "VM \u00b7 Read tab \u00b7 no tickets",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1568,
+          304
+        ],
+        "alwaysOutputData": true,
+        "executeOnce": true,
+        "onError": "continueRegularOutput",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nif (tr.skipSheetWrites) return [];\n\nconst marker = 'NO VM TICKETS';\nlet existing = [];\ntry {\n  existing = $('VM \u00b7 Read tab \u00b7 no tickets').all();\n} catch (e) {}\n\nif (existing.some((r) => String(r.json.Key || '') === marker)) {\n  return [{ json: { _noTicketAlready: true } }];\n}\n\nconst today = $now.toFormat('yyyy-MM-dd');\nreturn [{\n  json: {\n    Key: marker,\n    URL: '',\n    Status: 'INFO',\n    Service: '\u2014',\n    Summary:\n      'DISTI_SUPPORT_TASKS ' +\n      tr.runMode +\n      ' run at ' +\n      tr.window_to_label +\n      '; no open VM tickets matched Jira filter.',\n    Created: today,\n  },\n}];"
+        },
+        "id": "da490a2e-143c-4fac-a066-73b16abfa4a3",
+        "name": "VM \u00b7 No-ticket row if needed",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          304
+        ],
+        "executeOnce": true
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "has-row",
+                "leftValue": "={{ $json.Key }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "id": "08e3a79b-c48f-49ad-b834-1bb4dadc6bc2",
+        "name": "VM \u00b7 Has no-ticket row?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          2016,
+          304
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nconst vm = $input.first().json;\n\nfunction sheetLink(url, label) {\n  return url ? '<' + url + '|' + label + '>' : label;\n}\n\nconst vmSheetName = tr.vm_sheet_tab || vm.vmSheetName || $now.toFormat('yyyy-MMM-dd');\nconst vmDocUrl = tr.vmDocUrl || vm.vmDocUrl;\nconst vmCount = vm.vmCount || 0;\nconst skipSheetWrites = tr.skipSheetWrites === true;\n\nconst blocks = [\n  { type: 'header', text: { type: 'plain_text', text: 'DISTI support \u00b7 VM tickets', emoji: true } },\n  {\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text:\n        '*Open VM tickets:* ' + vmCount + '\\n' +\n        '*VM sheet tab:* `' + vmSheetName + '` \u00b7 ' + sheetLink(vmDocUrl, 'IAAS- VM Tickets'),\n    },\n  },\n];\n\nif (skipSheetWrites) {\n  blocks.push({ type: 'divider' });\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: '_Manual test \u2014 VM sheet writes skipped._' },\n  });\n}\n\nif (vmCount > 0) {\n  const jiraBase = 'https://appdirect.jira.com/browse/';\n  const vmKeyLine = (vm.vmKeys || []).slice(0, 12).map((k) => '<' + jiraBase + k + '|' + k + '>').join(', ');\n  const vmServiceLines = Object.keys(vm.vmByService || {})\n    .sort((a, b) => (vm.vmByService[b]?.length || 0) - (vm.vmByService[a]?.length || 0))\n    .map((s) => '\u2022 ' + s + ': ' + (vm.vmByService[s]?.length || 0))\n    .join('\\n');\n  blocks.push({ type: 'divider' });\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: '*Keys:* ' + vmKeyLine + '\\n*By service:*\\n' + vmServiceLines },\n  });\n} else if (!skipSheetWrites) {\n  blocks.push({ type: 'divider' });\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: '_No open VM tickets for this run (see sheet tab for status row if logged)._ ' },\n  });\n}\n\nconst color = vmCount > 0 ? '#E8912D' : '#2EB67D';\nconst text = '*DISTI VM* \u00b7 Open tickets: ' + vmCount;\nreturn [{ json: { text, attachments: [{ color, blocks }], slackChannel: tr.slackChannel } }];"
+        },
+        "id": "9af69d61-f642-4e88-b791-78e929a22b18",
+        "name": "Slack \u00b7 Build VM blocks",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2464,
+          336
+        ]
+      },
+      {
+        "parameters": {
+          "select": "channel",
+          "channelId": {
+            "__rl": true,
+            "value": "C090CC2BU2F",
+            "mode": "id"
+          },
+          "messageType": "block",
+          "blocksUi": "={{ { channel: \"C090CC2BU2F\", text: $json.text, attachments: $json.attachments } }}",
+          "text": "={{ $json.text }}",
+          "otherOptions": {
+            "includeLinkToWorkflow": false,
+            "mrkdwn": true
+          }
+        },
+        "id": "d935b0dc-d396-4c15-83fa-574ccc315d96",
+        "name": "Slack \u00b7 Post VM summary",
+        "type": "n8n-nodes-base.slack",
+        "typeVersion": 2.7,
+        "position": [
+          2688,
+          336
+        ],
+        "executeOnce": true,
+        "webhookId": "a3dc1739-6ca2-4e7f-85d0-92a65732ce9b",
+        "credentials": {
+          "slackApi": {
+            "id": "YoZTyMrHwwzU9ovt",
+            "name": "Slack account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Schedule \u00b7 9:30 IST": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Time window (9:30\u2192now)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Manual \u00b7 test run": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Time window (9:30\u2192now)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Jira open tickets": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Classify tickets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DD \u00b7 Time window (9:30\u2192now)": {
+        "main": [
+          [
+            {
+              "node": "DD API \u00b7 Product fetch",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "DD API \u00b7 DPM",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "DD API \u00b7 Connector",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "DD API \u00b7 Shipping",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "VM \u00b7 Jira open tickets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Classify tickets": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Has tickets?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Has tickets?": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Create today tab",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "VM \u00b7 Map ticket columns",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "VM \u00b7 No-ticket skip manual?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Map ticket columns": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Sort by service",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DD \u00b7 Read today tab": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Sheet output",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DD \u00b7 Merge API responses": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Parse & tag streams",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DD \u00b7 Sheet output": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Aggregate for Slack",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "DD \u00b7 Append error rows",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Read today tab": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Dedupe before append",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Dedupe before append": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Append ticket rows",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Sort by service": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Skip sheet on manual?",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "VM \u00b7 Build VM summary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Skip sheet on manual?": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Read today tab",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "DD \u00b7 Parse & tag streams": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Ensure today tab",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "DD \u00b7 Read today tab",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DD API \u00b7 Product fetch": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Merge API responses",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DD API \u00b7 DPM": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Merge API responses",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "DD API \u00b7 Connector": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Merge API responses",
+              "type": "main",
+              "index": 2
+            }
+          ]
+        ]
+      },
+      "DD API \u00b7 Shipping": {
+        "main": [
+          [
+            {
+              "node": "DD \u00b7 Merge API responses",
+              "type": "main",
+              "index": 3
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 No-ticket skip manual?": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Create tab \u00b7 no tickets",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "VM \u00b7 Build VM summary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Create tab \u00b7 no tickets": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Read tab \u00b7 no tickets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Read tab \u00b7 no tickets": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 No-ticket row if needed",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 No-ticket row if needed": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Has no-ticket row?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Has no-ticket row?": {
+        "main": [
+          [
+            {
+              "node": "VM \u00b7 Append ticket rows",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "VM \u00b7 Build VM summary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "VM \u00b7 Build VM summary": {
+        "main": [
+          [
+            {
+              "node": "Slack \u00b7 Build VM blocks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Slack \u00b7 Build VM blocks": {
+        "main": [
+          [
+            {
+              "node": "Slack \u00b7 Post VM summary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "DD \u00b7 Aggregate for Slack": {
+        "main": [
+          [
+            {
+              "node": "Slack \u00b7 Build DD blocks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Slack \u00b7 Build DD blocks": {
+        "main": [
+          [
+            {
+              "node": "Slack \u00b7 Post DD summary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Slack \u00b7 Post VM summary": {
+        "main": [
+          [
+            {
+              "node": "Run \u00b7 Mark success",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Slack \u00b7 Post DD summary": {
+        "main": [
+          [
+            {
+              "node": "Run \u00b7 Mark success",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": []
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "workflowId": "URQfZnoQgpuZvCxX",
+  "versionName": "VM sheet no-ticket row",
+  "versionDescription": "Serial create before map; no-ticket INFO row on today's VM tab; fix append tab name.",
+  "operations": [
+    {
+      "type": "removeConnection",
+      "source": "VM \u00b7 Has tickets?",
+      "target": "VM \u00b7 Map ticket columns"
+    },
+    {
+      "type": "removeConnection",
+      "source": "VM \u00b7 Has tickets?",
+      "target": "VM \u00b7 Build VM summary",
+      "sourceIndex": 1
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 Create today tab",
+      "target": "VM \u00b7 Map ticket columns"
+    },
+    {
+      "type": "addNode",
+      "node": {
+        "name": "VM \u00b7 No-ticket skip manual?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          1120,
+          208
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "skip-nt",
+                "leftValue": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.skipSheetWrites }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "notEquals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        }
+      }
+    },
+    {
+      "type": "addNode",
+      "node": {
+        "name": "VM \u00b7 Create tab \u00b7 no tickets",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          1344,
+          176
+        ],
+        "parameters": {
+          "operation": "create",
+          "documentId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY"
+          },
+          "title": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}",
+          "options": {}
+        },
+        "executeOnce": true,
+        "retryOnFail": true,
+        "maxTries": 2,
+        "onError": "continueRegularOutput",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      }
+    },
+    {
+      "type": "addNode",
+      "node": {
+        "name": "VM \u00b7 Read tab \u00b7 no tickets",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1568,
+          176
+        ],
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY"
+          },
+          "sheetName": {
+            "__rl": true,
+            "mode": "name",
+            "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}"
+          },
+          "options": {}
+        },
+        "alwaysOutputData": true,
+        "executeOnce": true,
+        "onError": "continueRegularOutput",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "8k9tHJqfdnaiEfB7",
+            "name": "Google Sheets account 2"
+          }
+        }
+      }
+    },
+    {
+      "type": "addNode",
+      "node": {
+        "name": "VM \u00b7 No-ticket row if needed",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1792,
+          176
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const tr = $('DD \u00b7 Time window (9:30\u2192now)').first().json;\nif (tr.skipSheetWrites) return [];\n\nconst marker = 'NO VM TICKETS';\nlet existing = [];\ntry {\n  existing = $('VM \u00b7 Read tab \u00b7 no tickets').all();\n} catch (e) {}\n\nif (existing.some((r) => String(r.json.Key || '') === marker)) {\n  return [{ json: { _noTicketAlready: true } }];\n}\n\nconst today = $now.toFormat('yyyy-MM-dd');\nreturn [{\n  json: {\n    Key: marker,\n    URL: '',\n    Status: 'INFO',\n    Version: '\u2014',\n    Service: '\u2014',\n    Summary:\n      'DISTI_SUPPORT_TASKS ' +\n      tr.runMode +\n      ' run at ' +\n      tr.window_to_label +\n      '; no open VM tickets matched Jira filter.',\n    Created: today,\n  },\n}];"
+        },
+        "executeOnce": true
+      }
+    },
+    {
+      "type": "addNode",
+      "node": {
+        "name": "VM \u00b7 Has no-ticket row?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          2016,
+          176
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "has-row",
+                "leftValue": "={{ $json.Key }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        }
+      }
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 Has tickets?",
+      "target": "VM \u00b7 No-ticket skip manual?",
+      "sourceIndex": 1
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 No-ticket skip manual?",
+      "target": "VM \u00b7 Create tab \u00b7 no tickets",
+      "sourceIndex": 0
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 No-ticket skip manual?",
+      "target": "VM \u00b7 Build VM summary",
+      "sourceIndex": 1
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 Create tab \u00b7 no tickets",
+      "target": "VM \u00b7 Read tab \u00b7 no tickets"
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 Read tab \u00b7 no tickets",
+      "target": "VM \u00b7 No-ticket row if needed"
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 No-ticket row if needed",
+      "target": "VM \u00b7 Has no-ticket row?"
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 Has no-ticket row?",
+      "target": "VM \u00b7 Append ticket rows",
+      "sourceIndex": 0
+    },
+    {
+      "type": "addConnection",
+      "source": "VM \u00b7 Has no-ticket row?",
+      "target": "VM \u00b7 Build VM summary",
+      "sourceIndex": 1
+    },
+    {
+      "type": "setNodeParameter",
+      "nodeName": "VM \u00b7 Append ticket rows",
+      "path": "/sheetName",
+      "value": {
+        "__rl": true,
+        "value": "={{ $('DD \u00b7 Time window (9:30\u2192now)').first().json.vm_sheet_tab }}",
+        "mode": "name"
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+const tr = $('DD · Time window (9:30→now)').first().json;
+const m = $input.first().json;
+const vmSrc = (() => { try { return $('VM · Build VM summary').first().json; } catch { return {}; } })();
+const ddSrc = (() => { try { return $('DD · Aggregate for Slack').first().json; } catch { return {}; } })();
+const vm = {
+  vmCount: m.vmCount ?? vmSrc.vmCount ?? 0,
+  vmByService: m.vmByService ?? vmSrc.vmByService ?? {},
+  vmSheetName: tr.vm_sheet_tab || tr.today_label || m.vmSheetName || vmSrc.vmSheetName || $now.toFormat('yyyy-MM-dd'),
+  vmDocUrl: tr.vmDocUrl || m.vmDocUrl || vmSrc.vmDocUrl,
+  vmKeys: m.vmKeys ?? vmSrc.vmKeys ?? [],
+  hasTickets: m.hasTickets ?? vmSrc.hasTickets ?? false,
+};
+const dd = {
+  streams: m.streams ?? ddSrc.streams ?? [],
+  ddRawToday: m.ddRawToday ?? ddSrc.ddRawToday ?? 0,
+  ddUniqueToday: m.ddUniqueToday ?? ddSrc.ddUniqueToday ?? 0,
+  ddTodaySheet: tr.today_label || m.ddTodaySheet || ddSrc.ddTodaySheet,
+  ddYesterdaySheet: m.ddYesterdaySheet ?? ddSrc.ddYesterdaySheet,
+  ddDocUrl: tr.ddDocUrl || m.ddDocUrl || ddSrc.ddDocUrl,
+  ddCountYesterday: m.ddCountYesterday ?? ddSrc.ddCountYesterday ?? 0,
+  ddSourcesComplete: (m.ddSourcesComplete ?? ddSrc.ddSourcesComplete) === true,
+  ddSourcesOk: m.ddSourcesOk ?? ddSrc.ddSourcesOk ?? 0,
+  ddSourcesFailed: m.ddSourcesFailed ?? ddSrc.ddSourcesFailed ?? 0,
+  ddSourcesExpected: m.ddSourcesExpected ?? ddSrc.ddSourcesExpected ?? 4,
+  ddTruncated: (m.ddTruncated ?? ddSrc.ddTruncated) === true,
+  runMode: m.runMode || ddSrc.runMode || tr.runMode,
+  skipSheetWrites: (m.skipSheetWrites ?? ddSrc.skipSheetWrites ?? tr.skipSheetWrites) === true,
+};
+
+function sheetLink(url, label) {
+  return url ? '<' + url + '|' + label + '>' : label;
+}
+const total = dd.ddRawToday ?? 0;
+const unique = dd.ddUniqueToday ?? 0;
+const streams = dd.streams || [];
+const active = streams.filter((s) => (s.uniqueToday || 0) > 0);
+
+function streamUnique(label) {
+  const s = streams.find((x) => x.label === label);
+  return s?.uniqueToday ?? 0;
+}
+
+const blocks = [
+  { type: 'header', text: { type: 'plain_text', text: 'DISTI support daily summary', emoji: true } },
+  {
+    type: 'section',
+    text: {
+      type: 'mrkdwn',
+      text: '*Open VM tickets:* ' + (vm.vmCount || 0) + '\n*VM sheet tab:* `' + vm.vmSheetName + '` · ' + sheetLink(vm.vmDocUrl, 'IAAS- VM Tickets'),
+    },
+  },
+  { type: 'divider' },
+];
+
+if (dd.skipSheetWrites) {
+  blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '_Manual test run — Google Sheet writes skipped (Slack channel `C090CC2BU2F`)._' } });
+  blocks.push({ type: 'divider' });
+}
+if (dd.ddTruncated) {
+  blocks.push({ type: 'section', text: { type: 'mrkdwn', text: ':warning: *Datadog results may be truncated* (page limit). Check DISTI-Support sheet and Datadog directly.' } });
+  blocks.push({ type: 'divider' });
+}
+if (!dd.ddSourcesComplete) {
+  blocks.push({
+    type: 'section',
+    text: {
+      type: 'mrkdwn',
+      text: ':warning: *Datadog fetch incomplete* (' + dd.ddSourcesOk + '/' + dd.ddSourcesExpected + ' sources). Summary may be partial; ALL CLEAR was not written.',
+    },
+  });
+  blocks.push({ type: 'divider' });
+}
+
+if (active.length === 0 && dd.ddSourcesComplete) {
+  const yesterdayNote = (dd.ddCountYesterday || 0) > 0
+    ? '\n_Yesterday in search window: ' + dd.ddCountYesterday + ' issue(s); see sheet tab `' + (dd.ddYesterdaySheet || 'n/a') + '`._'
+    : '';
+  blocks.push({
+    type: 'section',
+    text: {
+      type: 'mrkdwn',
+      text:
+        '*Datadog (today):* _All clear — no errors in tracked streams._' + yesterdayNote + '\n' +
+        '*DD sheet tab:* `' + dd.ddTodaySheet + '` · ' + sheetLink(dd.ddDocUrl, 'DISTI-Support'),
+    },
+  });
+} else {
+  blocks.push({
+    type: 'section',
+    text: {
+      type: 'mrkdwn',
+      text:
+        '*Datadog error count (today)*\n' +
+        '• *Total issues:* ' + total + '\n' +
+        '• *Unique issues:* ' + unique + '\n' +
+        '*DD sheet tab:* `' + dd.ddTodaySheet + '` · ' + sheetLink(dd.ddDocUrl, 'DISTI-Support'),
+    },
+  });
+  blocks.push({ type: 'divider' });
+  for (const s of streams) {
+    if ((s.uniqueToday || 0) <= 0) continue;
+    const sampleLines = (s.samples || [])
+      .map((x) => {
+        const detail = x.streamDetail ? '[' + x.streamDetail + '] ' : '';
+        return '  ◦ ' + detail + '`' + x.service + '` (' + x.env + '): ' + x.message;
+      })
+      .join('\n') || '  ◦ _none_';
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text:
+          '*' + s.label + '*\n' +
+          '• Total: *' + (s.rawToday || 0) + '* · Unique: *' + (s.uniqueToday || 0) + '*\n' +
+          sampleLines,
+      },
+    });
+  }
+}
+
+if ((vm.vmCount || 0) > 0) {
+  const jiraBase = 'https://appdirect.jira.com/browse/';
+  const vmKeyLine = (vm.vmKeys || []).slice(0, 8).map((k) => '<' + jiraBase + k + '|' + k + '>').join(', ');
+  const vmServiceLines = Object.keys(vm.vmByService || {})
+    .sort((a, b) => (vm.vmByService[b]?.length || 0) - (vm.vmByService[a]?.length || 0))
+    .map((s) => '• ' + s + ': ' + (vm.vmByService[s]?.length || 0))
+    .join('\n');
+  blocks.push({ type: 'divider' });
+  blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*VM details*\n*Keys:* ' + vmKeyLine + '\n*By service:*\n' + vmServiceLines } });
+}
+
+const dpm = streamUnique('DPM');
+const dc = streamUnique('DISTI-CONNECTOR');
+const sc = streamUnique('Shipping-connector');
+const breakdown = '[DPM: ' + dpm + ', DC: ' + dc + ', SC: ' + sc + ']';
+
+const color = (vm.vmCount || 0) > 0 || unique > 0 ? '#E8912D' : '#2EB67D';
+const text =
+  '*DISTI support* ·\n' +
+  'VM Tickets: ' + (vm.vmCount || 0) + ' · DD total: ' + total + ' ' + breakdown;
+return [{ json: { text, attachments: [{ color, blocks }] } }];
