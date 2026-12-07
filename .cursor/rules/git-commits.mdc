@@ -1,0 +1,30 @@
+---
+description: Never commit unless asked; no secrets; strip AI co-author trailers
+alwaysApply: true
+---
+
+# Git commits (Experiments repo)
+
+**Never commit unless the user explicitly asks** (e.g. "commit this").
+
+## Do not commit
+
+- `N8N/n8n-data/` (database, logs, encryption key, credentials)
+- `.env` or any file with real passwords, API keys, or tokens
+- IDE folders (`.idea/`)
+
+Leave unrelated local edits unstaged. Warn if the user asks to commit something sensitive.
+
+## Message style
+
+When drafting commits for this repo:
+
+- Imperative, short subject line (e.g. `Pin n8n image to 3.4.1 in compose.`)
+- No invented ticket numbers. Use a ticket prefix only if the user provides one.
+- Bundling a few related files in one commit is fine here (unlike large product repos).
+
+## Author
+
+Never add Cursor or any AI as author or `Co-authored-by:`.
+
+After each commit you create in-session (unpushed): run `git log -1 --format=%B` and amend to strip `Co-authored-by:` / `cursoragent@cursor.com` if present.

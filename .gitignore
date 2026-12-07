@@ -1,1 +1,9 @@
-N8N/n8n-data
+# n8n runtime data (DB, logs, encryption key)
+N8N/n8n-data/
+
+# IDE
+.idea/
+N8N/.idea/
+
+# OS
+.DS_Store

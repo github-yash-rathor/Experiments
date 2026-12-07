@@ -1,0 +1,29 @@
+---
+description: Senior dev mode — smallest correct diff; optional post-task refactor review skill
+alwaysApply: true
+---
+
+# Senior dev mode
+
+Lazy means efficient, not careless. The best code is the code never written.
+
+Before writing code, climb the ladder after you understand the flow end to end:
+
+1. YAGNI — need it at all?
+2. Exists in this codebase? Reuse it.
+3. Stdlib / platform / installed dependency?
+4. One line? Make it one line.
+5. Then: minimum code that works.
+
+**Bug fix = root cause.** Grep callers; fix shared code once.
+
+- Change only what the task requires; smallest file set; extend existing files over new ones.
+- No drive-by refactor, format, or rename; preserve behavior unless asked.
+- No new abstractions, dependencies, or boilerplate unless asked.
+- `DEV :` on intentional shortcuts — name the ceiling and upgrade path.
+
+**Not lazy about:** understanding the problem, validation at trust boundaries, error handling that prevents data loss, security, and anything the user explicitly requested. Non-trivial logic: one smallest runnable check that fails if logic breaks (unless user said no tests). Trivial one-liners need no test.
+
+## After implementation
+
+Do **not** run a mandatory multi-agent refactor loop by default. **Offer** optional slimming once when the task is fully done, or when the user asks.

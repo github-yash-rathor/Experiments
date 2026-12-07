@@ -1,8 +1,8 @@
-version: '3.8'
-
 services:
   n8n:
-    image: n8nio/n8n:latest
+    # Pin a specific tag (docs: avoid `latest`). Current: 3.4.1
+    # https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker
+    image: n8nio/n8n:3.4.1
     container_name: my_n8n
     ports:
       - "5678:5678"
@@ -10,41 +10,42 @@ services:
       - N8N_BASIC_AUTH_ACTIVE=true
       - N8N_BASIC_AUTH_USER=admin
       - N8N_BASIC_AUTH_PASSWORD=changeme
-      - TZ=America/New_York
+      - TZ=Asia/Kolkata
+      - GENERIC_TIMEZONE=Asia/Kolkata
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
     volumes:
       - ./n8n-data:/home/node/.n8n
     restart: always
 
-  ollama:
-    image: ollama/ollama
-    container_name: ollama
-    volumes:
-      - ollama:/root/.ollama
-    ports:
-      - "11434:11434"
-    restart: unless-stopped
-    # Uncomment the line below to auto-install models on startup
-#     command: >
-#       sh -c "ollama serve &
-#       sleep 10 &&
-#       ollama pull llama3.2:3b &&
-#       ollama pull llama3.2:1b &&
-#       wait"
-
-
-  openwebui:
-    image: ghcr.io/open-webui/open-webui:main
-    container_name: openwebui
-    depends_on:
-      - ollama
-    environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
-    ports:
-      - "3000:8080"
-    volumes:
-      - openwebui:/app/backend/data
-    restart: unless-stopped
-
-volumes:
-  ollama:
-  openwebui:
+#  ollama:
+#    image: ollama/ollama
+#    container_name: ollama
+#    volumes:
+#      - ollama:/root/.ollama
+#    ports:
+#      - "11434:11434"
+#    restart: unless-stopped
+#    command: >
+#      sh -c "ollama serve &
+#      sleep 10 &&
+#      ollama pull llama3.2:3b &&
+#      ollama pull llama3.2:1b &&
+#      wait"
+#
+#
+#  openwebui:
+#    image: ghcr.io/open-webui/open-webui:main
+#    container_name: openwebui
+#    depends_on:
+#      - ollama
+#    environment:
+#      - OLLAMA_BASE_URL=http://ollama:11434
+#    ports:
+#      - "3000:8080"
+#    volumes:
+#      - openwebui:/app/backend/data
+#    restart: unless-stopped
+#
+#volumes:
+#  ollama:
+#  openwebui:

@@ -1,0 +1,24 @@
+---
+description: Persist user process/format preferences into rules or skills
+alwaysApply: true
+---
+
+# Capture lasting preferences
+
+When the user describes a **repeatable** process or format for this workspace, do not only follow it for one turn.
+
+1. Read **`.cursor/skills/capture-user-preference/SKILL.md`**.
+2. Persist into `.cursor/rules/` and/or `.cursor/skills/`.
+3. Tell the user path(s) and one-line purpose.
+
+One-off instructions are not preferences — just do the task.
+
+Unsure? Ask once: rule (always or globs) vs skill (on-demand).
+
+## Answer format
+
+Prefer bullets and a quantitative response.
+
+- One short lead sentence, then bullets.
+- Put a number on the claim when known (counts, files, lines, time).
+- Do not invent numbers; say when unknown.

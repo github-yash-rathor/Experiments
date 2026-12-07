@@ -1,0 +1,17 @@
+---
+description: Example — copy to repo-local.mdc for personal overrides
+alwaysApply: false
+---
+
+# Repo-local (optional)
+
+Copy to `rules/repo-local.mdc`. Set `alwaysApply: true` or `globs` as needed.
+
+## Examples for this repo
+
+- Default n8n URL for docs: `http://localhost:5678` (match `N8N/docker-compose.yaml` ports).
+- Registry preference: `docker.io` vs `docker.n8n.io` when Hub is flaky.
+- Commit prefix if you use tickets elsewhere (e.g. `EXP-123 ::`).
+- Extra gitignore paths (e.g. exported workflow JSON with credentials).
+
+Delete or disable this example file once `repo-local.mdc` exists.

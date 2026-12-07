@@ -1,0 +1,34 @@
+---
+description: Conventions for N8N Docker Compose in this repo
+globs: N8N/**
+alwaysApply: false
+---
+
+# N8N Docker Compose
+
+**Scope:** `N8N/docker-compose.yaml` and related docs. Data lives in **`./n8n-data`** (gitignored).
+
+## Image version
+
+- Pin **`n8nio/n8n:<semver>`** — avoid `latest` ([n8n Docker docs](https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker)).
+- Optional mirror: `docker.n8n.io/n8nio/n8n:<semver>` if Docker Hub pulls fail.
+- Update the comment above `image:` when bumping the tag.
+
+## Recommended env (single-container SQLite)
+
+- `TZ` and `GENERIC_TIMEZONE` — same zone (e.g. `Asia/Kolkata`).
+- `N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true`
+- For schedules/webhooks in production: set `N8N_HOST`, `N8N_PROTOCOL`, `WEBHOOK_URL` — not required for local-only.
+
+## Update flow (reference)
+
+From `N8N/`: backup `n8n-data` → `docker compose pull` → `docker compose down` → `docker compose up -d` → `docker compose exec n8n n8n --version`. Use skill **`update-n8n-docker`** for the full runbook.
+
+## Workflow authoring
+
+Building or debugging flows in the UI/MCP: start with **`.cursor/skills/n8n-skills-router/SKILL.md`** (vendor workflow skills under `.cursor/skills/n8n-*`).
+
+## Stack notes
+
+- Ollama / Open WebUI blocks may be commented out; only change them when the user asks for the full AI stack.
+- Port mapping in README may lag compose — treat **`docker-compose.yaml`** as source of truth for ports.

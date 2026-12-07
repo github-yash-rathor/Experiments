@@ -1,0 +1,15 @@
+---
+description: >-
+  n8n workflow building — read n8n-skills-router and vendor skills under .cursor/skills/
+alwaysApply: false
+---
+
+# n8n workflows (Cursor)
+
+When the user works on **n8n workflows, nodes, expressions, Code nodes, AI agents, validation, or MCP workflow tools**:
+
+1. Read **`.cursor/skills/n8n-skills-router/SKILL.md`** and the specialist skill it names.
+2. Prefer **official `user-n8n` MCP** for live instance actions when connected.
+3. Do not commit workflow exports that embed credentials; runtime data stays in `N8N/n8n-data/`.
+
+Vendor skills are from [czlonkowski/n8n-skills](https://github.com/czlonkowski/n8n-skills) (MIT) — see `.cursor/skills/n8n-skills-vendor-LICENSE.txt`.
