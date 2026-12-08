@@ -1,7 +1,7 @@
 const staticData = $getWorkflowStaticData('global');
 const tr = $('DD · Time window (9:30→now)').first().json;
 const payload = $input.first().json;
-const channel = tr.slackChannel || 'C090CC2BU2F';
+const channel = tr.slackChannel || 'C06F519UBCN';
 const today = tr.today_label;
 const isManual = tr.runMode === 'manual';
 let slackAction = 'post';

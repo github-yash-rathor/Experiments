@@ -3,7 +3,7 @@ const staticData = $getWorkflowStaticData('global');
 const isManual = $execution.mode === 'manual';
 const vmDocId = '1JscjMVcuiWyp3fjdvFDIUHWrbNhoEBSXqv_B2tCpsUY';
 const ddDocId = '1vbrhi5BzuzSNlf8qypeYoNWLkPkeWwrrwDUI02zNu14';
-const slackChannel = 'C090CC2BU2F';
+const slackChannel = 'C06F519UBCN';
 
 // Single daily tab name for IAAS-VM Tickets and DISTI-Support workbooks
 const sheetTab = nowDt.toFormat('yyyy-MM-dd');

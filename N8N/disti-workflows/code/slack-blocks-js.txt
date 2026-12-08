@@ -53,7 +53,7 @@ const blocks = [
 ];
 
 if (dd.skipSheetWrites) {
-  blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '_Manual test run — Google Sheet writes skipped (Slack channel `C090CC2BU2F`)._' } });
+  blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '_Manual test run — Google Sheet writes skipped (Slack channel `C06F519UBCN`)._' } });
   blocks.push({ type: 'divider' });
 }
 if (dd.ddTruncated) {
