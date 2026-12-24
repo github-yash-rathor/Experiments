@@ -1,6 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  apiFetch,
+  clearStoredToken,
+  getStoredContext,
+  getStoredToken,
+  setStoredContext,
+  setStoredToken,
+} from "@/lib/client-api";
 import type {
   ClusterInfo,
   DecodedSecret,
@@ -9,25 +24,47 @@ import type {
   PodSummary,
 } from "@/lib/types";
 
+const btnClass =
+  "rounded border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900";
+
 export default function PodSecretsViewer() {
   const [cluster, setCluster] = useState<ClusterInfo | null>(null);
   const [selectedContext, setSelectedContext] = useState("");
   const [pods, setPods] = useState<PodSummary[]>([]);
   const [namespace, setNamespace] = useState("");
   const [podSearch, setPodSearch] = useState("");
+  const [podSearchDebounced, setPodSearchDebounced] = useState("");
   const [onlyWithSecrets, setOnlyWithSecrets] = useState(true);
   const [selected, setSelected] = useState<PodSummary | null>(null);
   const [detail, setDetail] = useState<PodSecretsDetail | null>(null);
   const [loadingPods, setLoadingPods] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [tokenInput, setTokenInput] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
 
-  const loadCluster = useCallback(async (context?: string) => {
-    const query = context ? `?context=${encodeURIComponent(context)}` : "";
-    const res = await fetch(`/api/cluster${query}`);
+  const podsAbort = useRef<AbortController | null>(null);
+  const detailAbort = useRef<AbortController | null>(null);
+  const listParentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const t = window.setTimeout(
+      () => setPodSearchDebounced(podSearch.trim().toLowerCase()),
+      150,
+    );
+    return () => window.clearTimeout(t);
+  }, [podSearch]);
+
+  const loadCluster = useCallback(async (context?: string, signal?: AbortSignal) => {
+    const query = new URLSearchParams();
+    if (context) query.set("context", context);
+    const qs = query.toString();
+    const res = await apiFetch(`/api/cluster${qs ? `?${qs}` : ""}`, { signal });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error ?? "Failed to load clusters");
     setCluster(data);
+    setAuthRequired(Boolean(data.authRequired));
     return data as ClusterInfo;
   }, []);
 
@@ -37,43 +74,81 @@ export default function PodSecretsViewer() {
       setLoadingPods(false);
       return;
     }
+
+    podsAbort.current?.abort();
+    const ac = new AbortController();
+    podsAbort.current = ac;
+
     setLoadingPods(true);
     setError(null);
     try {
-      const res = await fetch(
-        `/api/pods?context=${encodeURIComponent(context)}`,
-      );
+      const q = new URLSearchParams({ context });
+      const res = await apiFetch(`/api/pods?${q}`, { signal: ac.signal });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed to list pods");
+      if (ac.signal.aborted) return;
       setPods(data.pods ?? []);
       setSelected(null);
       setDetail(null);
       setNamespace("");
       setPodSearch("");
     } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : "Failed to list pods");
       setPods([]);
     } finally {
-      setLoadingPods(false);
+      if (!ac.signal.aborted) setLoadingPods(false);
     }
   }, []);
 
-  useEffect(() => {
-    loadCluster()
-      .then((info) => {
-        const initial =
-          info.contexts.find((c) => c.current)?.name ||
-          info.context ||
-          info.contexts[0]?.name ||
-          "";
-        setSelectedContext(initial);
-        if (initial) return loadPods(initial);
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to load clusters");
+  const bootstrap = useCallback(async () => {
+    try {
+      const probe = await fetch("/api/cluster?probe=1");
+      const probeData = await probe.json();
+      const needsAuth = Boolean(probeData.authRequired);
+      setAuthRequired(needsAuth);
+
+      if (needsAuth && !getStoredToken()) {
+        setUnlocked(false);
         setLoadingPods(false);
-      });
+        return;
+      }
+
+      setUnlocked(true);
+      const info = await loadCluster();
+      const stored = getStoredContext();
+      const initial =
+        (stored && info.contexts.some((c) => c.name === stored) && stored) ||
+        info.contexts.find((c) => c.current)?.name ||
+        info.context ||
+        info.contexts[0]?.name ||
+        "";
+      setSelectedContext(initial);
+      if (initial) {
+        setStoredContext(initial);
+        await loadPods(initial);
+      } else {
+        setLoadingPods(false);
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to load";
+      if (/unauthorized/i.test(message)) {
+        clearStoredToken();
+        setUnlocked(false);
+        setAuthRequired(true);
+      }
+      setError(message);
+      setLoadingPods(false);
+    }
   }, [loadCluster, loadPods]);
+
+  useEffect(() => {
+    bootstrap();
+    return () => {
+      podsAbort.current?.abort();
+      detailAbort.current?.abort();
+    };
+  }, [bootstrap]);
 
   const namespaces = useMemo(() => {
     const set = new Set(pods.map((p) => p.namespace));
@@ -81,20 +156,34 @@ export default function PodSecretsViewer() {
   }, [pods]);
 
   const visiblePods = useMemo(() => {
-    const q = podSearch.trim().toLowerCase();
     return pods.filter((p) => {
       if (namespace && p.namespace !== namespace) return false;
       if (onlyWithSecrets && p.secretCount === 0) return false;
-      if (q) {
+      if (podSearchDebounced) {
         const haystack = `${p.name} ${p.namespace}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
+        if (!haystack.includes(podSearchDebounced)) return false;
       }
       return true;
     });
-  }, [pods, namespace, onlyWithSecrets, podSearch]);
+  }, [pods, namespace, onlyWithSecrets, podSearchDebounced]);
+
+  const rowVirtualizer = useVirtualizer({
+    count: visiblePods.length,
+    getScrollElement: () => listParentRef.current,
+    estimateSize: () => 64,
+    overscan: 12,
+  });
+
+  async function unlock() {
+    setStoredToken(tokenInput.trim());
+    setError(null);
+    setUnlocked(true);
+    await bootstrap();
+  }
 
   async function onContextChange(value: string) {
     setSelectedContext(value);
+    setStoredContext(value);
     setSelected(null);
     setDetail(null);
     try {
@@ -107,38 +196,102 @@ export default function PodSecretsViewer() {
 
   async function selectPod(pod: PodSummary) {
     setSelected(pod);
+    // Instant: show refs from list payload
+    setDetail({
+      name: pod.name,
+      namespace: pod.namespace,
+      phase: pod.phase,
+      secrets: pod.secrets ?? [],
+    });
+
+    detailAbort.current?.abort();
+    const ac = new AbortController();
+    detailAbort.current = ac;
+
     setLoadingDetail(true);
     setError(null);
     try {
-      const res = await fetch(
-        `/api/pods/${encodeURIComponent(pod.namespace)}/${encodeURIComponent(pod.name)}/secrets?context=${encodeURIComponent(selectedContext)}`,
+      const q = new URLSearchParams({ context: selectedContext });
+      const res = await apiFetch(
+        `/api/pods/${encodeURIComponent(pod.namespace)}/${encodeURIComponent(pod.name)}/secrets?${q}`,
+        { signal: ac.signal },
       );
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Failed to load pod secrets");
+      if (!res.ok) throw new Error(data.error ?? "Failed to enrich pod secrets");
+      if (ac.signal.aborted) return;
       setDetail(data);
     } catch (err) {
-      setDetail(null);
-      setError(err instanceof Error ? err.message : "Failed to load pod secrets");
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      // Keep list-derived secrets; surface enrichment failure softly
+      setError(err instanceof Error ? err.message : "Failed to enrich SA secrets");
     } finally {
-      setLoadingDetail(false);
+      if (!ac.signal.aborted) setLoadingDetail(false);
     }
+  }
+
+  if (authRequired && !unlocked) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4">
+        <h1 className="text-2xl font-semibold">Sealed-Secrets Viewer</h1>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          This instance requires an app token. Enter <code className="font-mono text-xs">APP_TOKEN</code>.
+        </p>
+        {error && (
+          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            {error}
+          </p>
+        )}
+        <input
+          type="password"
+          value={tokenInput}
+          onChange={(e) => setTokenInput(e.target.value)}
+          placeholder="App token"
+          className="rounded-md border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") unlock();
+          }}
+        />
+        <button
+          type="button"
+          onClick={unlock}
+          className="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+        >
+          Unlock
+        </button>
+      </div>
+    );
   }
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
       <header className="space-y-2 border-b border-zinc-200 pb-6 dark:border-zinc-800">
-        <p className="text-sm font-medium tracking-wide text-zinc-500 uppercase">
-          Sealed-Secrets Viewer
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Cluster → Pod → Secrets
-        </h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Loads every kube context from your kubeconfig (same idea as{" "}
-          <code className="font-mono text-xs">kubectl config get-contexts | grep kube</code>
-          ). Click <span className="font-medium">Reveal</span> on a secret to
-          base64-decode its values.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-2">
+            <p className="text-sm font-medium tracking-wide text-zinc-500 uppercase">
+              Sealed-Secrets Viewer
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Cluster → Pod → Secrets
+            </h1>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Kube contexts from your kubeconfig. Reveal decodes Secret data;
+              binary values stay base64.
+            </p>
+          </div>
+          {authRequired && (
+            <button
+              type="button"
+              className={btnClass}
+              onClick={() => {
+                clearStoredToken();
+                setUnlocked(false);
+                setTokenInput("");
+              }}
+            >
+              Lock
+            </button>
+          )}
+        </div>
       </header>
 
       {error && (
@@ -226,67 +379,78 @@ export default function PodSecretsViewer() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="min-h-80 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <section className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
           <div className="border-b border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium dark:border-zinc-800 dark:bg-zinc-900/60">
             Pods {loadingPods ? "(loading…)" : `(${visiblePods.length})`}
           </div>
-          <ul className="max-h-[28rem] overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-900">
-            {!loadingPods && visiblePods.length === 0 && (
-              <li className="px-4 py-8 text-center text-sm text-zinc-500">
+          <div ref={listParentRef} className="h-[28rem] overflow-y-auto">
+            {!loadingPods && visiblePods.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-zinc-500">
                 No pods match the current filters. Connect the SDM resource for
                 this context if the API is unreachable.
-              </li>
+              </p>
+            ) : (
+              <div
+                className="relative w-full"
+                style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
+              >
+                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const pod = visiblePods[virtualRow.index];
+                  const active =
+                    selected?.name === pod.name &&
+                    selected?.namespace === pod.namespace;
+                  return (
+                    <div
+                      key={`${pod.namespace}/${pod.name}`}
+                      className="absolute top-0 left-0 w-full border-b border-zinc-100 dark:border-zinc-900"
+                      style={{
+                        height: `${virtualRow.size}px`,
+                        transform: `translateY(${virtualRow.start}px)`,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => selectPod(pod)}
+                        className={`flex h-full w-full flex-col justify-center gap-1 px-4 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/50 ${
+                          active ? "bg-zinc-100 dark:bg-zinc-900" : ""
+                        }`}
+                      >
+                        <span className="truncate font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          {pod.name}
+                        </span>
+                        <span className="flex flex-wrap gap-2 text-xs text-zinc-500">
+                          <span>{pod.namespace}</span>
+                          <span>·</span>
+                          <span>{pod.phase}</span>
+                          <span>·</span>
+                          <span>
+                            {pod.secretCount} secret
+                            {pod.secretCount === 1 ? "" : "s"}
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             )}
-            {visiblePods.map((pod) => {
-              const active =
-                selected?.name === pod.name &&
-                selected?.namespace === pod.namespace;
-              return (
-                <li key={`${pod.namespace}/${pod.name}`}>
-                  <button
-                    type="button"
-                    onClick={() => selectPod(pod)}
-                    className={`flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/50 ${
-                      active ? "bg-zinc-100 dark:bg-zinc-900" : ""
-                    }`}
-                  >
-                    <span className="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                      {pod.name}
-                    </span>
-                    <span className="flex flex-wrap gap-2 text-xs text-zinc-500">
-                      <span>{pod.namespace}</span>
-                      <span>·</span>
-                      <span>{pod.phase}</span>
-                      <span>·</span>
-                      <span>
-                        {pod.secretCount} secret
-                        {pod.secretCount === 1 ? "" : "s"}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          </div>
         </section>
 
         <section className="min-h-80 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
           <div className="border-b border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium dark:border-zinc-800 dark:bg-zinc-900/60">
             {selected
-              ? `Secrets in ${selected.namespace}/${selected.name}`
+              ? `Secrets in ${selected.namespace}/${selected.name}${loadingDetail ? " (enriching SA…)" : ""}`
               : "Select a pod"}
           </div>
           <div className="max-h-[28rem] overflow-y-auto p-4">
             {!selected && (
               <p className="text-sm text-zinc-500">
-                Choose a pod to see referenced Secret names and how they are
-                used.
+                Choose a pod to see referenced Secret names. Click Reveal to
+                decode values.
               </p>
             )}
-            {selected && loadingDetail && (
-              <p className="text-sm text-zinc-500">Loading secrets…</p>
-            )}
-            {selected && !loadingDetail && detail && (
+            {selected && detail && (
               <SecretsTable
                 secrets={detail.secrets}
                 namespace={selected.namespace}
@@ -314,12 +478,22 @@ function SecretsTable({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const copyTimer = useRef<number | null>(null);
+  const revealAbort = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      revealAbort.current?.abort();
+    };
+  }, []);
 
   async function copyText(label: string, text: string) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(label);
-      window.setTimeout(() => setCopied(null), 1500);
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(null), 1500);
     } catch {
       setError("Clipboard copy failed");
     }
@@ -330,24 +504,33 @@ function SecretsTable({
       setOpen(null);
       setDecoded(null);
       setError(null);
+      revealAbort.current?.abort();
       return;
     }
+
+    revealAbort.current?.abort();
+    const ac = new AbortController();
+    revealAbort.current = ac;
 
     setOpen(secretName);
     setLoading(true);
     setError(null);
     setDecoded(null);
     try {
-      const res = await fetch(
-        `/api/secrets/${encodeURIComponent(namespace)}/${encodeURIComponent(secretName)}?context=${encodeURIComponent(context)}`,
+      const q = new URLSearchParams({ context });
+      const res = await apiFetch(
+        `/api/secrets/${encodeURIComponent(namespace)}/${encodeURIComponent(secretName)}?${q}`,
+        { signal: ac.signal },
       );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed to decode secret");
+      if (ac.signal.aborted) return;
       setDecoded(data);
     } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : "Failed to decode secret");
     } finally {
-      setLoading(false);
+      if (!ac.signal.aborted) setLoading(false);
     }
   }
 
@@ -386,7 +569,7 @@ function SecretsTable({
                 <button
                   type="button"
                   onClick={() => reveal(secret.name)}
-                  className="rounded border border-zinc-300 px-2 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                  className={btnClass}
                 >
                   {open === secret.name ? "Hide" : "Reveal"}
                 </button>
@@ -410,20 +593,32 @@ function SecretsTable({
                     copyText(
                       "all-env",
                       Object.entries(decoded.data)
-                        .map(([k, v]) => `${k}=${v}`)
+                        .map(([k, v]) => `${k}=${v.value}`)
                         .join("\n"),
                     )
                   }
-                  className="rounded border border-amber-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                  className={btnClass}
                 >
                   {copied === "all-env" ? "Copied" : "Copy all (KEY=value)"}
                 </button>
                 <button
                   type="button"
                   onClick={() =>
-                    copyText("all-json", JSON.stringify(decoded.data, null, 2))
+                    copyText(
+                      "all-json",
+                      JSON.stringify(
+                        Object.fromEntries(
+                          Object.entries(decoded.data).map(([k, v]) => [
+                            k,
+                            v.value,
+                          ]),
+                        ),
+                        null,
+                        2,
+                      ),
+                    )
                   }
-                  className="rounded border border-amber-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                  className={btnClass}
                 >
                   {copied === "all-json" ? "Copied" : "Copy all (JSON)"}
                 </button>
@@ -441,21 +636,28 @@ function SecretsTable({
               {Object.keys(decoded.data).length === 0 && (
                 <p className="text-sm text-zinc-500">Secret has no data keys.</p>
               )}
-              {Object.entries(decoded.data).map(([key, value]) => (
+              {Object.entries(decoded.data).map(([key, entry]) => (
                 <div key={key}>
                   <dt className="flex items-center justify-between gap-2 font-mono text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                    <span>{key}</span>
+                    <span>
+                      {key}
+                      {entry.binary ? (
+                        <span className="ml-2 font-sans font-normal text-amber-700 dark:text-amber-300">
+                          (binary · base64)
+                        </span>
+                      ) : null}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => copyText(key, value)}
-                      className="shrink-0 rounded border border-zinc-300 bg-white px-2 py-0.5 text-[11px] font-sans font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                      onClick={() => copyText(key, entry.value)}
+                      className={`${btnClass} shrink-0 font-sans`}
                     >
                       {copied === key ? "Copied" : "Copy"}
                     </button>
                   </dt>
                   <dd>
                     <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-white p-2 font-mono text-xs text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-                      {value}
+                      {entry.value}
                     </pre>
                   </dd>
                 </div>

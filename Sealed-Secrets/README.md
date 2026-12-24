@@ -1,6 +1,6 @@
 # Sealed-Secrets Viewer
 
-Small Next.js app that reads all SDM/kube contexts from your kubeconfig (like `kubectl config get-contexts | grep kube`), lets you pick a cluster, lists pods, and shows which **Secret** resources each pod references. Secret **values are never displayed**.
+Next.js app that reads SDM/kube contexts from your kubeconfig (like `kubectl config get-contexts | grep kube`), lists pods, shows referenced Secrets (volumes, env, imagePullSecrets, ServiceAccount), and can **Reveal** + copy decoded values.
 
 ## Prerequisites
 
@@ -14,18 +14,18 @@ Small Next.js app that reads all SDM/kube contexts from your kubeconfig (like `k
 
 ```bash
 sdm connect aws-dev-tools-use1-kube-write
-# or whichever context you need
 kubectl config get-contexts | grep kube
 ```
 
-2. Run the viewer:
+2. Run the viewer (bound to localhost only):
 
 ```bash
 cd Experiments/Sealed-Secrets
+# optional: export APP_TOKEN=change-me
 docker compose up --build
 ```
 
-3. Open [http://localhost:3080](http://localhost:3080) and pick a cluster from the dropdown.
+3. Open [http://localhost:3080](http://localhost:3080).
 
 Compose mounts `~/.kube` read-only and rewrites `127.0.0.1` / `localhost` cluster endpoints to `host.docker.internal` so the container can reach the SDM local proxy.
 
@@ -44,9 +44,13 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /api/cluster` | Lists kube contexts + current selection (`?context=` optional) |
-| `GET /api/pods` | List pods (`?context=` required for a specific cluster) |
-| `GET /api/pods/:ns/:name/secrets` | Secret refs for one pod (`?context=`) |
+| `GET /api/cluster?probe=1` | Reports `authRequired` without kube access |
+| `GET /api/cluster` | Lists kube contexts (`?context=`) |
+| `GET /api/pods` | List pods with secret refs (`?context=`, `?onlyWithSecrets=`, `?limit=`) |
+| `GET /api/pods/:ns/:name/secrets` | Pod secret refs + ServiceAccount enrichment |
+| `GET /api/secrets/:ns/:name` | Decoded Secret data |
+
+When `APP_TOKEN` is set, send `X-App-Token: <token>` (or `Authorization: Bearer <token>`).
 
 ## Environment
 
@@ -54,11 +58,13 @@ Open [http://localhost:3000](http://localhost:3000).
 |----------|---------|
 | `KUBE_CONTEXT` | Optional preferred default context |
 | `KUBECONFIG` | Path to kubeconfig (optional) |
+| `APP_TOKEN` | Optional gate for API + UI unlock |
 | `KUBE_REWRITE_LOCALHOST` | `true` in Docker to reach host SDM proxy |
 | `KUBE_DOCKER_HOST` | Host alias (default `host.docker.internal`) |
 
 ## Notes
 
-- Context list filters names containing `kube` (same spirit as your `grep kube`).
-- You still need `sdm connect <context>` for a cluster before API calls to it succeed.
-- “Secrets inside a pod” means Secrets **referenced** by the pod spec—not decoded data. Decode-in-UI can be added later if you want that step automated.
+- Context list filters names containing `kube`.
+- You still need `sdm connect <context>` before API calls to that cluster succeed.
+- Port bind is `127.0.0.1:3080` so the UI is not exposed on the LAN by default.
+- Binary secret values are shown as base64 instead of corrupted UTF-8.

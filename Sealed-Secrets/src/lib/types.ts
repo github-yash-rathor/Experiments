@@ -2,7 +2,9 @@ export type SecretSource =
   | "volume"
   | "projected"
   | "envFrom"
-  | "env";
+  | "env"
+  | "imagePull"
+  | "serviceAccount";
 
 export interface PodSecretRef {
   name: string;
@@ -15,6 +17,9 @@ export interface PodSummary {
   namespace: string;
   phase: string;
   secretCount: number;
+  /** Secret refs extracted from the pod spec (avoids a second fetch on select). */
+  secrets: PodSecretRef[];
+  serviceAccountName: string | null;
 }
 
 export interface PodSecretsDetail {
@@ -35,11 +40,18 @@ export interface ClusterInfo {
   context: string;
   cluster: string | null;
   contexts: KubeContextInfo[];
+  authRequired: boolean;
+}
+
+export interface DecodedSecretEntry {
+  value: string;
+  encoding: "utf8" | "base64";
+  binary: boolean;
 }
 
 export interface DecodedSecret {
   name: string;
   namespace: string;
   type: string | null;
-  data: Record<string, string>;
+  data: Record<string, DecodedSecretEntry>;
 }

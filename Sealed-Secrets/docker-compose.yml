@@ -2,13 +2,16 @@ services:
   sealed-secrets-viewer:
     build: .
     ports:
-      - "3080:3000"
+      # Localhost only — do not expose on LAN without APP_TOKEN
+      - "127.0.0.1:3080:3000"
     environment:
       KUBECONFIG: /kube/config
       # Optional preferred default; UI lists all *kube* contexts from kubeconfig
       KUBE_CONTEXT: ${KUBE_CONTEXT:-}
       KUBE_REWRITE_LOCALHOST: "true"
       KUBE_DOCKER_HOST: host.docker.internal
+      # Optional: require X-App-Token on API calls
+      APP_TOKEN: ${APP_TOKEN:-}
     volumes:
       - ${HOME}/.kube:/kube:ro
     extra_hosts:
