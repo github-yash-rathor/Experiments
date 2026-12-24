@@ -40,6 +40,8 @@ export default function PodSecretsViewer() {
   const [cluster, setCluster] = useState<ClusterInfo | null>(null);
   const [selectedContext, setSelectedContext] = useState("");
   const [pods, setPods] = useState<PodSummary[]>([]);
+  const [clusterSearch, setClusterSearch] = useState("");
+  const [clusterSearchDebounced, setClusterSearchDebounced] = useState("");
   const [podSearch, setPodSearch] = useState("");
   const [podSearchDebounced, setPodSearchDebounced] = useState("");
   const [onlyWithSecrets, setOnlyWithSecrets] = useState(true);
@@ -55,6 +57,14 @@ export default function PodSecretsViewer() {
 
   const podsAbort = useRef<AbortController | null>(null);
   const detailAbort = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const t = window.setTimeout(
+      () => setClusterSearchDebounced(clusterSearch.trim().toLowerCase()),
+      150,
+    );
+    return () => window.clearTimeout(t);
+  }, [clusterSearch]);
 
   useEffect(() => {
     const t = window.setTimeout(
@@ -157,6 +167,16 @@ export default function PodSecretsViewer() {
       detailAbort.current?.abort();
     };
   }, [bootstrap]);
+
+  const visibleContexts = useMemo(() => {
+    const contexts = cluster?.contexts ?? [];
+    if (!clusterSearchDebounced) return contexts;
+    return contexts.filter((ctx) => {
+      const haystack =
+        `${ctx.name} ${ctx.cluster ?? ""} ${ctx.namespace ?? ""}`.toLowerCase();
+      return haystack.includes(clusterSearchDebounced);
+    });
+  }, [cluster?.contexts, clusterSearchDebounced]);
 
   const visiblePods = useMemo(() => {
     return pods.filter((p) => {
@@ -323,9 +343,26 @@ export default function PodSecretsViewer() {
       )}
 
       {/* Cluster strip */}
-      <DashPanel title="Cluster" subtitle="kube contexts">
+      <DashPanel
+        title="Cluster"
+        subtitle={
+          cluster
+            ? `${visibleContexts.length} of ${cluster.contexts.length}`
+            : "kube contexts"
+        }
+        headerExtra={
+          <input
+            type="search"
+            value={clusterSearch}
+            onChange={(e) => setClusterSearch(e.target.value)}
+            placeholder="Filter clusters…"
+            className="field"
+            aria-label="Filter clusters"
+          />
+        }
+      >
         <div className="cluster-strip">
-          {(cluster?.contexts ?? []).map((ctx) => {
+          {visibleContexts.map((ctx) => {
             const active = ctx.name === selectedContext;
             return (
               <ClusterCard
@@ -338,6 +375,9 @@ export default function PodSecretsViewer() {
           })}
           {(cluster?.contexts ?? []).length === 0 && (
             <p className="px-1 text-sm text-ink-muted">No kube contexts</p>
+          )}
+          {(cluster?.contexts ?? []).length > 0 && visibleContexts.length === 0 && (
+            <p className="px-1 text-sm text-ink-muted">No clusters match filter.</p>
           )}
         </div>
       </DashPanel>
