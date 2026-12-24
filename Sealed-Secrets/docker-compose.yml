@@ -1,0 +1,15 @@
+services:
+  sealed-secrets-viewer:
+    build: .
+    ports:
+      - "3080:3000"
+    environment:
+      KUBECONFIG: /kube/config
+      # Optional preferred default; UI lists all *kube* contexts from kubeconfig
+      KUBE_CONTEXT: ${KUBE_CONTEXT:-}
+      KUBE_REWRITE_LOCALHOST: "true"
+      KUBE_DOCKER_HOST: host.docker.internal
+    volumes:
+      - ${HOME}/.kube:/kube:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
