@@ -1,208 +1,158 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type Ref,
-  type RefObject,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export type NodeAccent = "cyan" | "amber" | "coral" | "violet" | "lime";
-
-const ACCENT: Record<NodeAccent, string> = {
-  cyan: "var(--orange)",
-  amber: "var(--orange-soft)",
-  coral: "var(--orange)",
-  violet: "var(--orange-soft)",
-  lime: "var(--lime)",
-};
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T) {
-  if (!ref) return;
-  if (typeof ref === "function") ref(value);
-  else (ref as { current: T }).current = value;
-}
-
-export function GraphNode({
-  title,
-  subtitle,
-  icon,
-  accent,
-  active,
-  dim,
-  nodeRef,
-  onClick,
-  copyValue,
-}: {
-  title: string;
-  subtitle?: string;
-  icon: string;
-  accent: NodeAccent;
-  active?: boolean;
-  dim?: boolean;
-  nodeRef?: Ref<HTMLButtonElement | null>;
-  onClick?: () => void;
-  /** Full text copied on double-click (defaults to title). */
-  copyValue?: string;
-}) {
+/** Double-click to copy; brief "Copied" flash. */
+export function useCopyOnDoubleClick(text: string) {
   const [copied, setCopied] = useState(false);
-  const copyTimer = useRef<number | null>(null);
-  const textToCopy = copyValue ?? title;
+  const timer = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
-      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      if (timer.current) window.clearTimeout(timer.current);
     };
   }, []);
 
-  async function handleDoubleClick(e: React.MouseEvent) {
+  async function onDoubleClick(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     try {
-      await navigator.clipboard.writeText(textToCopy);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
-      if (copyTimer.current) window.clearTimeout(copyTimer.current);
-      copyTimer.current = window.setTimeout(() => setCopied(false), 1200);
+      if (timer.current) window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1200);
     } catch {
-      // ignore clipboard errors
+      // ignore
     }
   }
 
-  return (
-    <button
-      ref={(el) => assignRef(nodeRef, el)}
-      type="button"
-      onClick={onClick}
-      onDoubleClick={handleDoubleClick}
-      className={`graph-node${active ? " is-active" : ""}${dim ? " is-dim" : ""}`}
-      style={{ ["--node-accent" as string]: ACCENT[accent] }}
-      title={`${textToCopy} · double-click to copy`}
-    >
-      <span className="graph-node-icon" aria-hidden>
-        {icon}
-      </span>
-      <span className="graph-node-text">
-        <span className="graph-node-title">{copied ? "Copied" : title}</span>
-        {subtitle ? <span className="graph-node-sub">{subtitle}</span> : null}
-      </span>
-    </button>
-  );
+  return { copied, onDoubleClick };
 }
 
-export function GraphColumn({
+export function DashPanel({
   title,
   subtitle,
+  headerExtra,
   children,
+  bodyClassName = "",
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
+  headerExtra?: ReactNode;
   children: ReactNode;
+  bodyClassName?: string;
 }) {
   return (
-    <section className="graph-col">
-      <div className="graph-col-head">
-        <h2>{title}</h2>
-        <p>{subtitle}</p>
+    <section className="dash-panel">
+      <div className="dash-panel-head">
+        <div className="dash-panel-title">
+          <h2>{title}</h2>
+          {subtitle ? <p>{subtitle}</p> : null}
+        </div>
+        {headerExtra ? (
+          <div className="dash-panel-actions">{headerExtra}</div>
+        ) : null}
       </div>
-      <div className="graph-col-body">{children}</div>
+      <div className={`dash-panel-body ${bodyClassName}`}>{children}</div>
     </section>
   );
 }
 
-export type GraphLinkDef = {
-  from: RefObject<HTMLElement | null>;
-  to: RefObject<HTMLElement | null>;
-  color: string;
-};
-
-export function GraphLinks({
-  boardRef,
-  links,
-  revision,
-}: {
-  boardRef: RefObject<HTMLElement | null>;
-  links: GraphLinkDef[];
-  revision: number;
-}) {
-  const [paths, setPaths] = useState<
-    { d: string; color: string; key: string }[]
-  >([]);
-
-  const measure = useCallback(() => {
-    const board = boardRef.current;
-    if (!board) return;
-    const boardBox = board.getBoundingClientRect();
-    const next: { d: string; color: string; key: string }[] = [];
-
-    links.forEach((link, i) => {
-      const a = link.from.current;
-      const b = link.to.current;
-      if (!a || !b) return;
-      const A = a.getBoundingClientRect();
-      const B = b.getBoundingClientRect();
-      const x1 = A.right - boardBox.left;
-      const y1 = A.top + A.height / 2 - boardBox.top;
-      const x2 = B.left - boardBox.left;
-      const y2 = B.top + B.height / 2 - boardBox.top;
-      const dx = Math.max(48, (x2 - x1) * 0.42);
-      const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-      next.push({ d, color: link.color, key: `${i}-${Math.round(x1)}-${Math.round(y1)}-${Math.round(x2)}-${Math.round(y2)}` });
-    });
-
-    setPaths(next);
-  }, [boardRef, links]);
-
-  useLayoutEffect(() => {
-    measure();
-    const id = window.requestAnimationFrame(measure);
-    return () => window.cancelAnimationFrame(id);
-  }, [measure, revision]);
-
-  useEffect(() => {
-    const board = boardRef.current;
-    if (!board) return;
-    const ro = new ResizeObserver(() => measure());
-    ro.observe(board);
-    const bodies = board.querySelectorAll(".graph-col-body");
-    bodies.forEach((el) => el.addEventListener("scroll", measure, { passive: true }));
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      bodies.forEach((el) => el.removeEventListener("scroll", measure));
-      window.removeEventListener("resize", measure);
-    };
-  }, [boardRef, measure]);
-
-  return (
-    <svg className="graph-links" aria-hidden>
-      <defs>
-        <filter id="link-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="2.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      {paths.map((p) => (
+export function ClusterIcon({ active }: { active?: boolean }) {
+  if (active) {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
         <path
-          key={p.key}
-          d={p.d}
-          fill="none"
-          stroke={p.color}
-          strokeWidth="1.5"
-          strokeOpacity="0.8"
-          filter="url(#link-glow)"
+          d="M4 8.2 6.6 10.8 12 5.2"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-      ))}
+      </svg>
+    );
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <circle cx="8" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
-export function useNodeRef() {
-  return useRef<HTMLButtonElement | null>(null);
+export function RefreshIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path
+        d="M13.5 8a5.5 5.5 0 1 1-1.4-3.6"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M13.5 3.2v3.2h-3.2"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function LockEmptyIcon() {
+  return (
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden>
+      <rect
+        x="18"
+        y="28"
+        width="28"
+        height="22"
+        rx="4"
+        stroke="#EA580C"
+        strokeWidth="2"
+      />
+      <path
+        d="M24 28v-6a8 8 0 0 1 16 0v6"
+        stroke="#3B82F6"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <circle cx="32" cy="39" r="2.5" fill="#EA580C" />
+      <path
+        d="M32 41.5v4"
+        stroke="#EA580C"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="18" r="3" stroke="#3B82F6" strokeWidth="1.5" opacity="0.55" />
+      <circle cx="52" cy="16" r="2.5" stroke="#EA580C" strokeWidth="1.5" opacity="0.55" />
+      <path
+        d="M15 20.5 22 27M49 18.5 40 28"
+        stroke="#94A3B8"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+    </svg>
+  );
+}
+
+export function SecretKeyIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <circle cx="6" cy="8" r="3" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M9 8h5.5M12.5 8v2.5M14.5 8v1.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
