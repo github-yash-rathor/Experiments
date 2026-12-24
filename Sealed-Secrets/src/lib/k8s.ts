@@ -130,17 +130,23 @@ function getCoreApi(context?: string): k8s.CoreV1Api {
   return getKubeConfig(context).makeApiClient(k8s.CoreV1Api);
 }
 
-/** Same idea as `kubectl config get-contexts | grep kube`. */
+/** Same idea as `kubectl config get-contexts | grep kube-write`. */
 export function listContexts(
   kc: k8s.KubeConfig,
-  options?: { kubeOnly?: boolean },
+  options?: { kubeOnly?: boolean; writeOnly?: boolean },
 ): KubeContextInfo[] {
   const current = kc.getCurrentContext();
   const kubeOnly = options?.kubeOnly ?? true;
+  const writeOnly = options?.writeOnly ?? false;
 
   return kc
     .getContexts()
-    .filter((ctx) => (kubeOnly ? ctx.name.toLowerCase().includes("kube") : true))
+    .filter((ctx) => {
+      const name = ctx.name.toLowerCase();
+      if (kubeOnly && !name.includes("kube")) return false;
+      if (writeOnly && !name.includes("write")) return false;
+      return true;
+    })
     .map((ctx) => ({
       name: ctx.name,
       cluster: ctx.cluster ?? null,
@@ -152,13 +158,17 @@ export function listContexts(
 
 export function getClusterInfo(context?: string): ClusterInfo {
   const base = getBaseKubeConfig();
+  const writeContexts = listContexts(base, { kubeOnly: true, writeOnly: true });
   const kubeContexts = listContexts(base, { kubeOnly: true });
   const all = listContexts(base, { kubeOnly: false });
+  const preferred =
+    writeContexts.length > 0 ? writeContexts : kubeContexts;
   const selected =
     context?.trim() ||
     process.env.KUBE_CONTEXT?.trim() ||
+    preferred.find((c) => c.current)?.name ||
+    preferred[0]?.name ||
     all.find((c) => c.current)?.name ||
-    kubeContexts[0]?.name ||
     all[0]?.name ||
     "";
 
@@ -166,7 +176,7 @@ export function getClusterInfo(context?: string): ClusterInfo {
   return {
     context: kc.getCurrentContext(),
     cluster: kc.getCurrentCluster()?.name ?? null,
-    contexts: kubeContexts.length > 0 ? kubeContexts : all,
+    contexts: preferred.length > 0 ? preferred : all,
     authRequired: isAuthRequired(),
   };
 }
@@ -275,16 +285,73 @@ function mergeSecretRefs(
   return toSecretRefs(acc);
 }
 
+/**
+ * Strip trailing -XXXX-XXX from pod names.
+ * e.g. disti-connector-auto-test-2-29967960-7nnxl → disti-connector-auto-test-2
+ *      disti-connector-7df7d75775-8cq2q → disti-connector
+ */
+export function displayNameFromPodName(podName: string): string {
+  const match = podName.match(/^(.+)-([a-z0-9]{5,})-([a-z0-9]{5})$/i);
+  return match?.[1] ?? podName;
+}
+
 function toSummary(pod: V1Pod): PodSummary {
   const secrets = extractSecretRefs(pod);
+  const name = pod.metadata?.name ?? "";
   return {
-    name: pod.metadata?.name ?? "",
+    name,
+    displayName: displayNameFromPodName(name),
     namespace: pod.metadata?.namespace ?? "",
     phase: pod.status?.phase ?? "Unknown",
     secretCount: secrets.length,
     secrets,
-    serviceAccountName: pod.spec?.serviceAccountName ?? pod.spec?.serviceAccount ?? null,
+    serviceAccountName:
+      pod.spec?.serviceAccountName ?? pod.spec?.serviceAccount ?? null,
+    replicaCount: 1,
   };
+}
+
+/** Collapse pods that share the same stripped display name within a namespace. */
+export function dedupePodsByDisplayName(pods: PodSummary[]): PodSummary[] {
+  const map = new Map<string, PodSummary>();
+
+  for (const pod of pods) {
+    const key = `${pod.namespace}/${pod.displayName}`;
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, { ...pod, replicaCount: 1 });
+      continue;
+    }
+
+    const secrets = mergeSecretRefs(existing.secrets, pod.secrets);
+    const preferRunning =
+      existing.phase === "Running" || pod.phase !== "Running"
+        ? existing
+        : pod;
+
+    map.set(key, {
+      ...preferRunning,
+      displayName: pod.displayName,
+      secrets,
+      secretCount: secrets.length,
+      replicaCount: existing.replicaCount + 1,
+      name:
+        preferRunning.phase === "Running"
+          ? preferRunning.name
+          : existing.name,
+      phase:
+        existing.phase === "Running" || pod.phase === "Running"
+          ? "Running"
+          : preferRunning.phase,
+    });
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    const nsCmp = a.namespace.localeCompare(b.namespace);
+    return nsCmp !== 0
+      ? nsCmp
+      : a.displayName.localeCompare(b.displayName);
+  });
 }
 
 export async function listPods(
@@ -305,13 +372,9 @@ export async function listPods(
         ...(limit ? { limit } : {}),
       });
 
-  let pods = (list.items ?? [])
-    .map(toSummary)
-    .filter((p) => p.name)
-    .sort((a, b) => {
-      const nsCmp = a.namespace.localeCompare(b.namespace);
-      return nsCmp !== 0 ? nsCmp : a.name.localeCompare(b.name);
-    });
+  let pods = dedupePodsByDisplayName(
+    (list.items ?? []).map(toSummary).filter((p) => p.name),
+  );
 
   if (options?.onlyWithSecrets) {
     pods = pods.filter((p) => p.secretCount > 0);
